@@ -1,0 +1,10 @@
+{
+  "name": "SvaraGanit v5.0 — Accessible Multi-Step STEM & Exam Slate",
+  "short_name": "SvaraGanit",
+  "description": "Eyes-free Hindi, Tamil & English multi-step STEM derivation workspace and zero-AI offline exam slate.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b1320",
+  "theme_color": "#0b1320",
+  "lang": "hi"
+}

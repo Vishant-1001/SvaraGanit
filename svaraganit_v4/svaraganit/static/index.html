@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SvaraGanit v5.0 (स्वरगणित) — Eyes-Free STEM Workspace &amp; Exam Slate</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body data-theme="dark" data-audio-mode="screen_reader_native">
+  <a class="skip-link" href="#workspace-main">Skip to Active Equation Workspace</a>
+
+  <header class="topbar" role="banner">
+    <div>
+      <h1 id="app-title" style="margin:0;font-size:1.35em;">स्वरगणित (SvaraGanit v5.0)</h1>
+      <p style="margin:0.2rem 0 0;color:var(--muted);font-size:0.9em;">
+        Eyes-Free Multi-Step STEM &amp; Data-Interpretation Workspace · Zero-AI Scribe-Free Exam Slate
+      </p>
+    </div>
+    <div>
+      <span id="mode-badge" class="badge badge-practice">GUIDED PRACTICE MODE</span>
+      <span id="conn-badge" class="badge">ONLINE ENGINE</span>
+    </div>
+  </header>
+
+  <nav aria-label="Accessibility, Language, Profile and Mode Controls">
+    <div class="panel controls-grid">
+      <div>
+        <label for="select-pack"><strong>1. Curriculum / Exam Pack:</strong></label><br />
+        <select id="select-pack" aria-label="Select Curriculum or Exam Problem Pack" style="width:100%"></select>
+      </div>
+      <div>
+        <label for="select-locale"><strong>2. Spoken Math Language:</strong></label><br />
+        <select id="select-locale" aria-label="Select Math Verbalization Language" style="width:100%">
+          <option value="hi">हिन्दी + English Symbols (स्वर-पाठ)</option>
+          <option value="ta">தமிழ் + English Symbols (ஸ்வர-பாடம்)</option>
+          <option value="en">Indian English + MathML</option>
+        </select>
+      </div>
+      <div>
+        <label for="select-mode"><strong>3. Workspace Integrity Mode:</strong></label><br />
+        <select id="select-mode" aria-label="Select Practice or Locked Exam Slate Mode" style="width:100%">
+          <option value="guided_practice">Guided Practice (SymPy Answer-Blind Hints)</option>
+          <option value="exam_slate">Certified Offline Exam Slate (Zero AI + SHA-256 Lock)</option>
+        </select>
+      </div>
+      <div>
+        <label for="select-audio"><strong>4. Audio &amp; Visual Theme:</strong></label><br />
+        <select id="select-audio" aria-label="Select Screen Reader Native or Self-Voicing Mode" style="width:100%;margin-bottom:0.35rem;">
+          <option value="screen_reader_native">Screen-Reader Native (speechSynthesis OFF)</option>
+          <option value="self_voicing">Low-Vision Self-Voicing (Opt-In Only)</option>
+        </select>
+        <select id="select-theme" aria-label="Select Visual Contrast Theme" style="width:100%">
+          <option value="dark">Standard Slate Dark (15.4:1)</option>
+          <option value="high-contrast-yellow">High-Contrast Yellow on Black (19.6:1)</option>
+          <option value="cream-paper">Low-Glare Black on Cream (14.8:1)</option>
+        </select>
+      </div>
+    </div>
+  </nav>
+
+  <main id="workspace-main" role="main">
+    <!-- SINGLE DEBOUNCED POLITE LIVE REGION (Zero TalkBack / NVDA Double-Speaking) -->
+    <div role="status" aria-live="polite" aria-atomic="true" id="svara-live" class="live-banner">
+      SvaraGanit v5.0 ready. Screen-Reader Native Mode active (browser speechSynthesis muted).
+    </div>
+
+    <!-- TIER-2 DISCLOSED AMBIGUITY & 10-SECOND SIGHTED-TEACHER CONFIRMATION CARD -->
+    <section id="tier2-banner" class="tier2-alert" aria-labelledby="tier2-heading" hidden>
+      <h2 id="tier2-heading" style="margin-top:0;font-size:1.1em;">
+        TIER-2 Disclosed Diagram Ambiguity (Honest Abstention from Silent Guessing)
+      </h2>
+      <p id="tier2-reasons" style="margin:0.35rem 0;"></p>
+      <div class="controls-grid">
+        <button type="button" id="btn-teacher-confirm" class="warn-btn">
+          Sighted Teacher 10s Confirm: Promote Topology to TIER_1_VERIFIED
+        </button>
+        <button type="button" id="btn-learner-assume">
+          Solo Learner Mode: Tag Explicit Assumption [Assumed_Parallel_Branch]
+        </button>
+      </div>
+    </section>
+
+    <!-- PROBLEM STATEMENT, GIVENS, DATA INTERPRETATION TABLE OR CIRCUIT GRAPH -->
+    <section class="panel" aria-labelledby="problem-heading">
+      <h2 id="problem-heading" style="margin-top:0;font-size:1.15em;">Active Problem &amp; Grounded Context</h2>
+      <p id="problem-statement" style="margin:0.4rem 0;"></p>
+      <p id="problem-givens" style="margin:0.3rem 0;color:var(--accent);font-weight:600;"></p>
+
+      <div id="di-table-container" hidden>
+        <h3 id="di-table-title" style="font-size:1.05em;margin-bottom:0.3rem;"></h3>
+        <p id="di-table-caption" style="font-size:0.9em;color:var(--muted);margin-top:0;"></p>
+        <div style="overflow-x:auto;">
+          <table class="di-table" id="di-grid" aria-label="Header-Pinned Data Interpretation Table"></table>
+        </div>
+      </div>
+
+      <div id="scene-graph-container" hidden>
+        <h3 style="font-size:1.05em;margin-bottom:0.35rem;">Verified Discrete Node-Hop Graph Explorer</h3>
+        <div id="scene-nodes-list" class="controls-grid" role="group" aria-label="Schematic and Geometry Nodes"></div>
+      </div>
+    </section>
+
+    <!-- ACTIVE STRUCTURE-FOLDED EQUATION CHUNK TREE (SINGLE-FOCUS ARIA) -->
+    <section class="panel" aria-labelledby="eq-heading">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+        <h2 id="eq-heading" style="margin:0;font-size:1.15em;">
+          Active Equation Structure-Chunk Explorer (Enter/Tap to Expand Sub-Expressions)
+        </h2>
+        <code id="active-raw-expr" style="font-size:1.15em;padding:0.25rem 0.6rem;background:var(--surface-alt);border-radius:0.35rem;"></code>
+      </div>
+      <ul id="ast-chunk-tree" class="svara-chunk-tree" aria-label="Hierarchical Equation Chunks"></ul>
+      <details style="margin-top:0.6rem;">
+        <summary>Inspect W3C Presentation MathML (For Desktop NVDA+MathCAT / Refreshable Braille)</summary>
+        <div id="raw-mathml-box" style="padding:0.5rem;margin-top:0.35rem;background:var(--surface-alt);"></div>
+      </details>
+    </section>
+
+    <!-- DUAL ECHO-SAFE STEP AUTHORING: 4-TILE NON-VOICE ACTION BAR + SILENCE-GATED VOICE + READ-BACK -->
+    <section class="panel" aria-labelledby="author-heading">
+      <h2 id="author-heading" style="margin-top:0;font-size:1.15em;">
+        Author Next Derivation Step (100% Non-Voice 4-Tile Parity OR Echo-Safe Spoken Math)
+      </h2>
+
+      <div class="controls-grid" style="margin-bottom:0.75rem;">
+        <div>
+          <label for="input-operand"><strong>Operand / Number for Two-Sided Action (e.g., 4, 2, angle_A):</strong></label>
+          <input id="input-operand" type="text" value="4" style="width:100%;" aria-label="Operand for two-sided algebraic action" />
+        </div>
+        <div>
+          <label for="input-direct-step"><strong>Or Direct Equation / Spoken Text Input:</strong></label>
+          <input id="input-direct-step" type="text" placeholder="e.g. 1/R_p = 3/12 or R_p बराबर अठारह" style="width:100%;" />
+        </div>
+      </div>
+
+      <div class="tile-grid" role="group" aria-label="4-Tile Non-Voice Structural Action Bar">
+        <button type="button" id="tile-sub-add" data-action="SUB_BOTH_SIDES" accesskey="1">
+          [Alt+1] Subtract Operand Both Sides
+        </button>
+        <button type="button" id="tile-add" data-action="ADD_BOTH_SIDES">
+          Add Operand Both Sides
+        </button>
+        <button type="button" id="tile-div" data-action="DIV_BOTH_SIDES" accesskey="2">
+          [Alt+2] Divide Both Sides by Operand
+        </button>
+        <button type="button" id="tile-invert" data-action="INVERT_BOTH_SIDES" accesskey="3">
+          [Alt+3] Invert Both Sides (1/x &rarr; x)
+        </button>
+        <button type="button" id="tile-subst" data-action="SUBSTITUTE_GIVEN" accesskey="4">
+          [Alt+4] Substitute Known Givens
+        </button>
+        <button type="button" id="btn-speak-step" class="primary-btn" accesskey="5">
+          [Alt+5] Speak Step (200ms Echo-Safe Gate)
+        </button>
+      </div>
+
+      <div class="controls-grid" style="margin-top:0.75rem;">
+        <button type="button" id="btn-preview-direct" class="primary-btn">
+          Preview &amp; Read-Back Direct / Spoken Input
+        </button>
+        <button type="button" id="btn-request-hint">
+          Request Answer-Blind Socratic Hint (Locked in Exam Mode)
+        </button>
+      </div>
+
+      <!-- <1s READ-BACK CONFIRMATION GATE (Prevents ASR Slips from Being Graded as Math Errors!) -->
+      <div id="readback-dialog" class="tier2-alert" role="region" aria-labelledby="readback-title" hidden style="margin-top:0.85rem;">
+        <h3 id="readback-title" style="margin-top:0;font-size:1.05em;">Read-Back Confirmation Gate</h3>
+        <p id="readback-text" style="font-weight:700;margin:0.35rem 0;"></p>
+        <div class="controls-grid">
+          <button type="button" id="btn-commit-confirmed" class="primary-btn">Confirm &amp; Commit Step to Ledger</button>
+          <button type="button" id="btn-cancel-readback">Cancel (Discard ASR / Input Slip)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PERSISTENT MULTI-STEP DERIVATION LEDGER & DUAL EXPORTS -->
+    <section class="panel" aria-labelledby="ledger-heading">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.75rem;">
+        <h2 id="ledger-heading" style="margin:0;font-size:1.15em;">Persistent Multi-Step Derivation Ledger</h2>
+        <button type="button" id="btn-wipe-guest">Shared-Phone Privacy: Wipe Local Session</button>
+      </div>
+      <ol id="step-ledger" class="ledger-list" aria-label="Committed Mathematical Steps"></ol>
+
+      <div class="controls-grid" style="margin-top:0.9rem;">
+        <button type="button" id="btn-export-teacher" class="primary-btn">
+          Export Sighted-Teacher Print HTML + SHA-256 Proof
+        </button>
+        <button type="button" id="btn-export-braille">
+          Export NIEPVD 2025 Bharati + Nemeth Braille (.txt/.brf)
+        </button>
+        <button type="button" id="btn-export-acr">
+          Download IS 17802 Machine-Readable JSON ACR
+        </button>
+      </div>
+      <pre id="export-preview" aria-label="Export Preview Box" hidden style="margin-top:0.75rem;padding:0.75rem;background:var(--surface-alt);overflow-x:auto;white-space:pre-wrap;"></pre>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

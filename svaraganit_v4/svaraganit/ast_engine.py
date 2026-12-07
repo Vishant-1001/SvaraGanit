@@ -1,13 +1,20 @@
-"""Canonical SvaraAST builder, Maffia (2025) Structure-Sense Folder, LCA Step-Diff, and Indic Svara-Path Verbalizer."""
+"""Canonical SvaraAST builder, Safe Sanitizer, Structural Intent Executor, Structure-Sense Folder, LCA Step-Diff, and Indic Svara-Path Verbalizer."""
 
 from __future__ import annotations
 
 import re
+from fractions import Fraction
 from typing import Dict, List, Optional, Tuple
 import sympy as sp
 
-from .models import LocaleCode, SvaraASTNode
+from .models import ASTIntent, LocaleCode, SvaraASTNode
 
+
+class UnsafeExpressionError(ValueError):
+    """Raised when an expression contains unsafe tokens, code-injection payloads, or illegal symbols."""
+
+
+_SAFE_EXPR_CHARS = re.compile(r"^[A-Za-z0-9_+\-*/().=\s\^]+$")
 
 _LEX_VOCAB: Dict[str, Dict[str, str]] = {
     "en": {
@@ -64,6 +71,37 @@ _LEX_VOCAB: Dict[str, Dict[str, str]] = {
 }
 
 
+def sanitize_math_expression(expr_str: str, allowed_symbols: Optional[List[str]] = None) -> str:
+    """
+    Whitelist-sanitize mathematical expressions before SymPy parsing (Fixes FGA-09 sympify eval injection).
+    """
+    if not isinstance(expr_str, str):
+        raise UnsafeExpressionError("Expression must be a string.")
+    cleaned = expr_str.strip()
+    if not cleaned or len(cleaned) > 256:
+        raise UnsafeExpressionError("Expression must be non-empty and <= 256 characters.")
+    if "__" in cleaned:
+        raise UnsafeExpressionError("Dunder tokens are strictly forbidden in mathematical expressions.")
+    if not _SAFE_EXPR_CHARS.match(cleaned):
+        raise UnsafeExpressionError(f"Expression contains disallowed characters: {expr_str!r}")
+
+    # Normalize caret exponentiation (x^2 -> x**2) for user convenience
+    cleaned = cleaned.replace("^", "**")
+
+    identifiers = set(re.findall(r"[A-Za-z_][A-Za-z0-9_]*", cleaned))
+    forbidden_keywords = {"import", "eval", "exec", "lambda", "getattr", "setattr", "globals", "locals", "open"}
+    if identifiers.intersection(forbidden_keywords):
+        raise UnsafeExpressionError("Forbidden Python keyword detected in mathematical expression.")
+
+    if allowed_symbols is not None:
+        illegal = identifiers - set(allowed_symbols)
+        if illegal:
+            raise UnsafeExpressionError(
+                f"Symbol(s) {sorted(illegal)} are not in the problem's allowed symbol table {allowed_symbols}."
+            )
+    return cleaned
+
+
 def _leaf_count(node: SvaraASTNode) -> int:
     if not node.children:
         return 1
@@ -78,12 +116,25 @@ def _sympy_to_svara_node(expr: sp.Basic, path: str, depth: int) -> SvaraASTNode:
             return SvaraASTNode(node_id=path, kind="neg", children=[child])
         return SvaraASTNode(node_id=path, kind="num", value=str(val))
 
+    if isinstance(expr, sp.Float):
+        frac = Fraction(str(expr)).limit_denominator(10_000)
+        if frac.denominator == 1:
+            return _sympy_to_svara_node(sp.Integer(frac.numerator), path, depth)
+        val_s = str(float(expr)).rstrip("0").rstrip(".")
+        if val_s.startswith("-"):
+            child = SvaraASTNode(node_id=f"{path}.0", kind="num", value=val_s[1:])
+            return SvaraASTNode(node_id=path, kind="neg", children=[child])
+        return SvaraASTNode(node_id=path, kind="num", value=val_s)
+
     if isinstance(expr, sp.Rational) and not isinstance(expr, sp.Integer):
         p, q = int(expr.p), int(expr.q)
-        num_node = _sympy_to_svara_node(sp.Integer(p), f"{path}.num", depth + 1)
+        is_neg = p < 0
+        num_node = _sympy_to_svara_node(sp.Integer(abs(p)), f"{path}.num", depth + 1)
         den_node = _sympy_to_svara_node(sp.Integer(q), f"{path}.den", depth + 1)
-        node = SvaraASTNode(node_id=path, kind="div", children=[num_node, den_node])
-        return _attach_chunk_label(node, depth)
+        node = _attach_chunk_label(SvaraASTNode(node_id=path, kind="div", children=[num_node, den_node]), depth)
+        if is_neg:
+            return SvaraASTNode(node_id=path, kind="neg", children=[node])
+        return node
 
     if isinstance(expr, sp.Symbol):
         return SvaraASTNode(node_id=path, kind="sym", value=str(expr))
@@ -150,15 +201,13 @@ def _sympy_to_svara_node(expr: sp.Basic, path: str, depth: int) -> SvaraASTNode:
 def _attach_chunk_label(node: SvaraASTNode, depth: int) -> SvaraASTNode:
     if depth >= 1 and _leaf_count(node) >= 3:
         key = "chunk_frac" if node.kind == "div" else "chunk_group"
-        node.chunk_label = {
-            lang: _LEX_VOCAB[lang][key] for lang in ("en", "hi", "ta")
-        }
+        node.chunk_label = {lang: _LEX_VOCAB[lang][key] for lang in ("en", "hi", "ta")}
     return node
 
 
 def parse_equation_to_ast(expr_str: str, allowed_symbols: Optional[List[str]] = None) -> SvaraASTNode:
-    """Parse an equation or expression into Canonical SvaraAST without algebraic auto-simplification."""
-    cleaned = expr_str.strip()
+    """Parse an equation or expression into Canonical SvaraAST after strict token sanitization."""
+    cleaned = sanitize_math_expression(expr_str, allowed_symbols=allowed_symbols)
     local_dict: Dict[str, sp.Symbol] = {}
     if allowed_symbols:
         for sym in allowed_symbols:
@@ -169,8 +218,8 @@ def parse_equation_to_ast(expr_str: str, allowed_symbols: Optional[List[str]] = 
 
     if "=" in cleaned:
         parts = cleaned.split("=")
-        if len(parts) != 2:
-            raise ValueError(f"Expected single '=' in equation, got: {expr_str}")
+        if len(parts) != 2 or not parts[0].strip() or not parts[1].strip():
+            raise ValueError(f"Expected single '=' with non-empty sides in equation, got: {expr_str}")
         lhs_sp = sp.sympify(parts[0].strip(), locals=local_dict, evaluate=False)
         rhs_sp = sp.sympify(parts[1].strip(), locals=local_dict, evaluate=False)
         lhs_ast = _sympy_to_svara_node(lhs_sp, "root.lhs", depth=1)
@@ -179,6 +228,108 @@ def parse_equation_to_ast(expr_str: str, allowed_symbols: Optional[List[str]] = 
 
     sp_expr = sp.sympify(cleaned, locals=local_dict, evaluate=False)
     return _sympy_to_svara_node(sp_expr, "root", depth=0)
+
+
+def _format_num_clean(val: float) -> str:
+    if float(val).is_integer():
+        return str(int(round(val)))
+    frac = Fraction(str(val)).limit_denominator(10_000)
+    if abs(float(frac) - val) < 1e-9 and frac.denominator in (2, 4, 5, 8, 10, 100):
+        return str(val).rstrip("0").rstrip(".")
+    return f"({frac.numerator}/{frac.denominator})"
+
+
+def _invert_side_str(side_str: str, local_dict: Dict[str, sp.Symbol]) -> str:
+    """Invert one side of an equation cleanly (e.g., 1/R_p -> R_p; 3/12 -> 12/3; 1/4 -> 4)."""
+    s = side_str.strip()
+    m = re.fullmatch(r"([A-Za-z0-9_.]+)\s*/\s*([A-Za-z0-9_.]+)", s)
+    if m:
+        num_s, den_s = m.group(1), m.group(2)
+        if num_s == "0":
+            raise ValueError("Cannot invert zero.")
+        if num_s == "1":
+            return den_s
+        return f"{den_s}/{num_s}"
+    expr = sp.sympify(s, locals=local_dict, evaluate=True)
+    if expr == 0:
+        raise ValueError("Cannot invert zero.")
+    inv = sp.simplify(sp.Integer(1) / expr)
+    return str(inv)
+
+
+def apply_ast_intent(
+    current_expr: str,
+    intent: ASTIntent,
+    allowed_symbols: List[str],
+    prose_givens: Optional[Dict[str, float]] = None,
+) -> str:
+    """
+    Deterministically execute structural 4-Tile and spoken ASTIntent transformations (Fixes FGA-03).
+    """
+    if intent.action == "COMMIT_EXPRESSION":
+        if not intent.operand_expr:
+            raise ValueError("COMMIT_EXPRESSION requires a non-empty operand_expr.")
+        return sanitize_math_expression(intent.operand_expr, allowed_symbols=allowed_symbols)
+
+    cleaned_curr = sanitize_math_expression(current_expr, allowed_symbols=allowed_symbols)
+    if "=" not in cleaned_curr:
+        raise ValueError("Two-sided structural actions require an equation containing '='.")
+
+    lhs_str, rhs_str = [p.strip() for p in cleaned_curr.split("=", 1)]
+    local_dict = {s: sp.Symbol(s, positive=True) for s in allowed_symbols}
+
+    if intent.action == "INVERT_BOTH_SIDES":
+        new_lhs = _invert_side_str(lhs_str, local_dict)
+        new_rhs = _invert_side_str(rhs_str, local_dict)
+        return sanitize_math_expression(f"{new_lhs} = {new_rhs}", allowed_symbols=allowed_symbols)
+
+    if intent.action == "SUBSTITUTE_GIVEN":
+        givens = prose_givens or {}
+        if not givens:
+            raise ValueError("No known prose_givens available to substitute in this problem.")
+        targets: Dict[str, float]
+        if intent.target_symbol and intent.target_symbol.upper() != "ALL":
+            if intent.target_symbol not in givens:
+                raise ValueError(f"Symbol {intent.target_symbol!r} has no known given value in {sorted(givens)}.")
+            targets = {intent.target_symbol: givens[intent.target_symbol]}
+        else:
+            targets = dict(givens)
+
+        updated = cleaned_curr
+        changed = False
+        for sym in sorted(targets, key=len, reverse=True):
+            pat = rf"(?<![A-Za-z0-9_]){re.escape(sym)}(?![A-Za-z0-9_])"
+            if re.search(pat, updated):
+                updated = re.sub(pat, _format_num_clean(targets[sym]), updated)
+                changed = True
+        if not changed:
+            raise ValueError("None of the target given symbols appear in the current equation.")
+        return sanitize_math_expression(updated, allowed_symbols=allowed_symbols)
+
+    # Binary two-sided algebraic transformations: ADD/SUB/MUL/DIV_BOTH_SIDES
+    if not intent.operand_expr:
+        raise ValueError(f"{intent.action} requires an operand_expr.")
+    op_clean = sanitize_math_expression(intent.operand_expr, allowed_symbols=allowed_symbols)
+    op_sp = sp.sympify(op_clean, locals=local_dict, evaluate=True)
+    lhs_sp = sp.sympify(lhs_str, locals=local_dict, evaluate=True)
+    rhs_sp = sp.sympify(rhs_str, locals=local_dict, evaluate=True)
+
+    if intent.action == "ADD_BOTH_SIDES":
+        res_l, res_r = sp.simplify(lhs_sp + op_sp), sp.simplify(rhs_sp + op_sp)
+    elif intent.action == "SUB_BOTH_SIDES":
+        res_l, res_r = sp.simplify(lhs_sp - op_sp), sp.simplify(rhs_sp - op_sp)
+    elif intent.action == "MUL_BOTH_SIDES":
+        if op_sp == 0:
+            raise ValueError("Multiplying both sides by zero destroys equation information.")
+        res_l, res_r = sp.expand(lhs_sp * op_sp), sp.expand(rhs_sp * op_sp)
+    elif intent.action == "DIV_BOTH_SIDES":
+        if op_sp == 0:
+            raise ValueError("Cannot divide both sides by zero.")
+        res_l, res_r = sp.simplify(lhs_sp / op_sp), sp.simplify(rhs_sp / op_sp)
+    else:
+        raise ValueError(f"Unsupported ASTIntent action: {intent.action}")
+
+    return sanitize_math_expression(f"{res_l} = {res_r}", allowed_symbols=allowed_symbols)
 
 
 def verbalize_ast(
@@ -210,7 +361,6 @@ def verbalize_ast(
         num_n, den_n = node.children[0], node.children[1]
         num_s = verbalize_ast(num_n, locale, fold_chunks, _depth + 1)
         den_s = verbalize_ast(den_n, locale, fold_chunks, _depth + 1)
-        # Disambiguate compound numerator/denominator via explicit boundary markers (ACM 2023 prosody rule)
         if _leaf_count(num_n) == 1 and _leaf_count(den_n) == 1:
             return f"{num_s} {v['div_simple']} {den_s}"
         return f"{v['frac_start']}, {num_s}; {v['frac_over']}, {den_s}; {v['frac_end']}"
@@ -241,6 +391,7 @@ def verbalize_ast(
 
 def ast_to_mathml(node: SvaraASTNode) -> str:
     """Serialize SvaraASTNode to standard W3C Presentation MathML for NVDA+MathCAT / JAWS."""
+
     def _inner(n: SvaraASTNode) -> str:
         if n.kind == "num":
             return f"<mn>{n.value}</mn>"
@@ -313,9 +464,14 @@ def compute_concise_step_diff(
             changed_target = next_ast.children[0]
             side_prefix = {"en": "Left side", "hi": "बायाँ पक्ष", "ta": "இடது பக்கம்"}[locale.value]
 
+    full_unfolded = verbalize_ast(next_ast, locale=locale, fold_chunks=False)
     spoken_changed = verbalize_ast(changed_target, locale=locale, fold_chunks=False)
     candidate = f"{side_prefix} {v['changed_to']}: {spoken_changed}".strip()
     if estimate_syllables(candidate) > max_syllables:
         folded = verbalize_ast(changed_target, locale=locale, fold_chunks=True)
         candidate = f"{side_prefix}: {folded}".strip()
+    # Cognitive-Load Optimality Guard: when both sides changed into an ultra-short terminal equation (e.g. 'x = 7'),
+    # speak the concise result directly rather than prepending a longer 'changed to:' wrapper!
+    if changed_target is next_ast and estimate_syllables(full_unfolded) < estimate_syllables(candidate):
+        return full_unfolded, estimate_syllables(full_unfolded)
     return candidate, estimate_syllables(candidate)

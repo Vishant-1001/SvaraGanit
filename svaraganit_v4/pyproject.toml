@@ -1,13 +1,14 @@
 [project]
-name = "svaraganit-v4"
-version = "4.0.0"
-description = "SvaraGanit v4.0 Core Neuro-Symbolic STEM Workspace, 3-Way Concordance Verifier, Indic Screen-Reader Verbalizer & Certified Exam Slate Engine"
+name = "svaraganit"
+version = "5.0.0"
+description = "SvaraGanit v5.0 — Offline-First Screen-Reader STEM & Data-Interpretation Workspace, NumPy Raster Betti Concordance, Given-Aware SymPy Tutor & Zero-AI Exam Slate"
 requires-python = ">=3.11"
 dependencies = [
     "sympy>=1.13",
     "pydantic>=2.7",
     "fastapi>=0.115",
     "numpy>=2.0",
+    "uvicorn>=0.30",
 ]
 
 [tool.pytest.ini_options]

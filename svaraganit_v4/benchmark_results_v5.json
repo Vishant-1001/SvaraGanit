@@ -1,0 +1,46 @@
+{
+  "benchmark_suite": "SvaraBench-v5-Core (24 Held-Out Trilingual Items + 8 Adversarial Leakage Probes)",
+  "total_items_evaluated": 24,
+  "total_runtime_ms": 1100.83,
+  "metrics": {
+    "spoken_and_structural_intent_accuracy_pct": 100.0,
+    "pedagogy_and_given_substitution_accuracy_pct": 100.0,
+    "concordance_and_di_table_accuracy_pct": 100.0,
+    "false_tier1_topology_acceptance_rate_pct": 0.0,
+    "multilingual_and_fractional_answer_leakage_pct": 0.0,
+    "short_equation_full_mean_syllables": 7.25,
+    "short_equation_diff_mean_syllables": 7.5,
+    "short_equation_syllable_reduction_pct": -3.45,
+    "compound_equation_full_mean_syllables": 39.75,
+    "compound_equation_lca_diff_mean_syllables": 10,
+    "auditory_syllable_reduction_pct": 74.84,
+    "step_latency_p50_ms": 19.475,
+    "step_latency_p95_ms": 22.185,
+    "screen_reader_duplicate_focus_stops": 0,
+    "screen_reader_speech_synthesis_collisions": 0
+  },
+  "five_way_ablations": {
+    "ablation_1_no_raster_betti_concordance_v3_z3_only": {
+      "false_tier1_acceptance_on_swapped_circuits_pct": 100.0,
+      "full_v5_false_tier1_acceptance_pct": 0.0
+    },
+    "ablation_2_no_trilingual_structural_normalizer": {
+      "raw_parser_pass_rate_pct": 0.0,
+      "full_v5_pass_rate_pct": 100.0
+    },
+    "ablation_3_no_lca_step_diff_full_readout": {
+      "compound_full_readout_mean_syllables": 39.75,
+      "full_v5_compound_lca_diff_mean_syllables": 10,
+      "compound_syllable_load_reduction_pct": 74.84,
+      "short_step_overhead_prevented_by_optimality_guard": false
+    },
+    "ablation_4_no_multilingual_rational_answer_scrubber": {
+      "unscrubbed_adversarial_leakage_pct": 100.0,
+      "full_v5_leakage_pct": 0.0
+    },
+    "ablation_5_voice_only_under_classroom_noise_no_4tile_bar": {
+      "voice_unavailable_completion_without_4tile_pct": 0.0,
+      "full_v5_with_4tile_action_bar_completion_pct": 100.0
+    }
+  }
+}

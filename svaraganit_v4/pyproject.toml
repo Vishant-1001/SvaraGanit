@@ -1,0 +1,15 @@
+[project]
+name = "svaraganit-v4"
+version = "4.0.0"
+description = "SvaraGanit v4.0 Core Neuro-Symbolic STEM Workspace, 3-Way Concordance Verifier, Indic Screen-Reader Verbalizer & Certified Exam Slate Engine"
+requires-python = ">=3.11"
+dependencies = [
+    "sympy>=1.13",
+    "pydantic>=2.7",
+    "fastapi>=0.115",
+    "numpy>=2.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

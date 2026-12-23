@@ -29,8 +29,8 @@
     "change_only_max": 16
   },
   "latency_ms": {
-    "median": 2.55,
-    "max": 32.03,
+    "median": 2.69,
+    "max": 39.5,
     "samples": 16
   },
   "items": [

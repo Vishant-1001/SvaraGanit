@@ -5,3 +5,6 @@ __pycache__/
 node_modules/
 
 *.sqlite3*
+
+# Textbook photos used to score photo reading are copyrighted
+photos/

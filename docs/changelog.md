@@ -1,5 +1,12 @@
 # SvaraGanit implementation changelog
 
+## 23 December 2026: photograph a question
+
+- New photo screen, now the first choice on the home page, in all three languages.
+- The device judges the photo before it is sent. The server has it read twice and reports every difference.
+- AI suggestions that already give the answer, such as `n = 7`, are now refused before they reach the learner in every case.
+- `scripts/photobench.py` scores real photos against live Gemini. It has not been run yet.
+
 ## 23 December 2026: repository reorganised
 
 The app moved from `svaraganit_v4/` to `app/`, and the documents into `docs/`, `submission/`, `internal/`, `research/` and `archive/`. No app behaviour changed. Older entries below use the old paths.

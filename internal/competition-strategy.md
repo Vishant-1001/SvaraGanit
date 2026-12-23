@@ -18,7 +18,7 @@ The page names six criteria and gives no weights.
 | Problem understanding | One group and one barrier. A 2021 Vidhi Centre audit found 63.6% of sampled NCERT chapters not fully accessible | We have not spoken with learners about this version |
 | Innovation | Working, mistake diagnosis, tables, circuits and offline use around one shared maths structure | Similar single features exist elsewhere. Claim the combination, not each part |
 | Effective use of GenAI | Clear limits: AI proposes, fixed rules check, results are labelled | **Never run with live Gemini. This is the largest risk under the rules** |
-| Technical feasibility | Working app, 245 tests, full journey with the server stopped | Not tested on an Android phone. Figures tested on clean drawings only |
+| Technical feasibility | Working app, 288 tests, full journey with the server stopped | Not tested on an Android phone. Figures tested on clean drawings only |
 | Human-centred design | Keyboard, touch and voice routes; three colour themes; private by default | **No screen-reader or learner testing** |
 | Impact and scalability | Runs on the learner's device with no AI cost for practice | No evidence of better learning, no customers, no public hosting |
 

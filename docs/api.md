@@ -12,6 +12,7 @@ Send `X-Svara-Owner: <random token>` to keep sessions private to one profile. Th
 |---|---|
 | `GET /api/v5/health` | Server status, version, and whether AI is configured |
 | `GET /api/v5/packs` | Bundled problems, without answers |
+| `POST /api/v5/photo` | Read the questions on a photographed page twice and report every difference. Needs `send_to_google: true` |
 | `POST /api/v5/import` | Turn text, a table, a picture, SVG or HTML into a problem |
 | `POST /api/v5/compile` | The v5.0 form of import, kept for compatibility |
 | `POST /api/v5/tables/operation` | Build an expression from chosen table cells |

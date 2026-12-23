@@ -4,6 +4,7 @@ import * as db from './store.js';
 import * as net from './net.js';
 import { loadLocale, t, h, audio, announce, repeat, errorText } from './ui.js';
 import * as S from './screens.js';
+import { photo } from './photo.js';
 import { workspace, newSession } from './workspace.js';
 
 const view = document.getElementById('view'), nav = document.getElementById('nav');
@@ -31,10 +32,10 @@ const ctx = {
 function netState() { document.getElementById('net').textContent = t(net.state.reachable ? 'net_online' : 'net_offline'); }
 function shell() {
   document.getElementById('skip').textContent = t('skip'); nav.setAttribute('aria-label', t('nav')); nav.hidden = !ctx.profile || !!ctx.lock;
-  const here = location.hash.slice(2).split('/')[0] || 'home', of = { practice: 'library', example: 'library', work: 'home', review: 'home' };
+  const here = location.hash.slice(2).split('/')[0] || 'home', of = { practice: 'library', example: 'library', work: 'home', review: 'home', photo: 'home' };
   nav.replaceChildren(...['home', 'library', 'import', 'settings', 'help'].map(r => h('a', { href: `#/${r}`, 'aria-current': (of[here] || here) === r ? 'page' : null }, t(`nav_${r}`)))); netState();
 }
-const ROUTES = { start: S.onboarding, home: S.home, library: S.library, practice: S.practice, example: S.example, import: S.importer, work: workspace, review: S.review, settings: S.settings, help: S.help };
+const ROUTES = { start: S.onboarding, home: S.home, library: S.library, practice: S.practice, example: S.example, import: S.importer, photo, work: workspace, review: S.review, settings: S.settings, help: S.help };
 async function render(first = false) {
   const me = ++run; document.getElementById('live').textContent = '';
   let [name = '', arg = ''] = location.hash.slice(2).split('/'); name ||= 'home';

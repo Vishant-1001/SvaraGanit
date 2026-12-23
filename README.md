@@ -4,7 +4,7 @@
 
 GHCI 27 Hackathon, Problem Statement 2: Accessible Learning
 
-An accessible PDF can make a maths question readable. It does not give a blind student anywhere to work it out. In SvaraGanit the student explores an equation, table or circuit part by part, writes the next line by keyboard, touch or voice, and hears what changed and whether it follows. If a line is wrong, the app helps find the mistake without giving the answer. After the first visit it works with no internet connection.
+An accessible PDF can make a maths question readable. It does not give a blind student anywhere to work it out. With SvaraGanit the student photographs a printed question, hears it read back, and is asked about any part the AI was unsure of. Then the student explores an equation, table or circuit part by part, writes the next line by keyboard, touch or voice, and hears what changed and whether it follows. If a line is wrong, the app helps find the mistake without giving the answer. After the first visit it works with no internet connection.
 
 ## Try it
 
@@ -29,6 +29,7 @@ Open <http://localhost:8000>, complete the short set-up, then choose **Problems*
 
 ## Key features
 
+- **Photograph a question.** Gemini reads the page twice. Where the two readings differ, the student is told and chooses
 - **Step-by-step working** with exact checking and eight recognised mistakes
 - **Short announcements** that say what changed, not the whole line again
 - **Tables** where every number is read with its headings
@@ -41,7 +42,10 @@ Open <http://localhost:8000>, complete the short set-up, then choose **Problems*
 
 ```mermaid
 flowchart LR
-  Q[Sentence, table or figure] --> R[Fixed rules]
+  P[Photo of a page] -. needs internet .-> T[Gemini reads it twice]
+  T --> D[Student settles any difference]
+  D --> R[Fixed rules]
+  Q[Sentence, table or figure] --> R
   Q -. optional .-> G[Gemini proposes]
   G --> R
   R --> W[Learner's workspace, on the device]
@@ -54,9 +58,9 @@ flowchart LR
 
 ## What has been tested
 
-245 automated tests pass, including a full session with the server stopped. All 24 benchmark items pass, though the team wrote those items itself. See the [accessibility](docs/accessibility.md), [offline](docs/offline.md) and [benchmark](docs/benchmark.md) reports.
+288 automated tests pass, including a full session with the server stopped. All 24 benchmark items pass, though the team wrote those items itself. See the [accessibility](docs/accessibility.md), [offline](docs/offline.md) and [benchmark](docs/benchmark.md) reports.
 
-**Not tested yet:** blind or low-vision learners, NVDA, TalkBack, Android phones, and Google's live Gemini service. The Gemini integration has been tested only against a local stand-in.
+**Not tested yet:** blind or low-vision learners, NVDA, TalkBack, Android phones, and Google's live Gemini service. The Gemini integration, including photo reading, has been tested only against a local stand-in, so its accuracy on real pages is unknown.
 
 ## Folders
 

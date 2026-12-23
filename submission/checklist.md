@@ -29,7 +29,8 @@ Rules checked on the [official contest page](https://mycareernet.co/mycareernet/
 
 ## Code repository
 
-- [x] Working app, with 245 passing tests and a one-command start.
+- [ ] Photo reading scored on 15 to 20 real photos with live Gemini, using `app/scripts/photobench.py`. Report silent errors as well as successes.
+- [x] Working app, with 288 passing tests and a one-command start.
 - [x] No API keys found in the committed files.
 - [x] Pinned packages install in a clean environment on Windows.
 - [x] Pushed to <https://github.com/Vishant-1001/SvaraGanit>.

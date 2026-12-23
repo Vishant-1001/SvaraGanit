@@ -315,3 +315,40 @@ iss_NO_EQUATION_FOUND || No equation was found in the text. || पाठ मे�
 iss_AI_DRAFTED_EQUATION || AI suggested the equation. Check that it matches the problem. || समीकरण AI ने सुझाया है। देखें कि प्रश्न से मेल खाता है। || சமன்பாட்டை AI பரிந்துரைத்தது. கணக்குடன் பொருந்துகிறதா எனப் பாருங்கள்.
 iss_AI_FAILED || AI help was not available, so fixed rules were used. || AI मदद नहीं मिली, इसलिए तय नियम इस्तेमाल हुए। || AI உதவி கிடைக்கவில்லை; நிலையான விதிகள் பயன்பட்டன.
 iss_OTHER || Check this against the original. || इसे मूल से मिलाएँ। || மூலத்துடன் ஒப்பிட்டுப் பாருங்கள்.
+photo_h || Photograph a question || प्रश्न की फ़ोटो लें || கேள்வியைப் படம் எடு
+photo_p || Take a photo of a printed maths question. The app reads it aloud, checks it with you, and opens it for you to solve. || छपे हुए गणित के प्रश्न की फ़ोटो लें। ऐप उसे पढ़कर सुनाएगा, आपके साथ जाँचेगा और हल करने के लिए खोलेगा। || அச்சிட்ட கணிதக் கேள்வியைப் படம் எடுங்கள். செயலி அதை வாசித்து, உங்களுடன் சரிபார்த்து, தீர்க்கத் திறக்கும்.
+photo_tips || Hold the phone flat, about 30 centimetres above the page, in good light. || फ़ोन को अच्छी रोशनी में पेज से लगभग 30 सेंटीमीटर ऊपर सीधा रखें। || நல்ல வெளிச்சத்தில், பக்கத்திற்கு மேல் சுமார் 30 சென்டிமீட்டர் உயரத்தில் தொலைபேசியைச் சமமாகப் பிடியுங்கள்.
+photo_privacy || The photo is sent to Google to be read. SvaraGanit does not keep it. Leave out faces and names. || फ़ोटो पढ़ने के लिए Google को भेजी जाती है। स्वरगणित उसे नहीं रखता। चेहरे और नाम न आने दें। || படம் வாசிக்க Google-க்கு அனுப்பப்படும். ஸ்வரகணித் அதை வைத்திருக்காது. முகங்களும் பெயர்களும் வேண்டாம்.
+photo_take || Take a photo || फ़ोटो लें || படம் எடு
+photo_file || Or choose a photo you already have || या पहले से मौजूद फ़ोटो चुनें || அல்லது உங்களிடம் உள்ள படத்தைத் தேர்ந்தெடு
+photo_ok || The photo looks clear enough to read. || फ़ोटो पढ़ने लायक साफ़ लगती है। || படம் வாசிக்கப் போதுமான தெளிவாக உள்ளது.
+photo_dark || The photo is too dark. Find more light and take it again. || फ़ोटो बहुत अँधेरी है। ज़्यादा रोशनी में फिर लें। || படம் மிக இருட்டாக உள்ளது. அதிக வெளிச்சத்தில் மீண்டும் எடுங்கள்.
+photo_blank || No print was found in the photo. Check that the camera faces the page. || फ़ोटो में कोई छपाई नहीं मिली। देखें कि कैमरा पेज की ओर है। || படத்தில் அச்சு எதுவும் இல்லை. கேமரா பக்கத்தை நோக்கி உள்ளதா எனப் பாருங்கள்.
+photo_blur || The photo looks blurred. Hold still and take it again. || फ़ोटो धुंधली लगती है। हाथ स्थिर रखकर फिर लें। || படம் மங்கலாக உள்ளது. அசையாமல் பிடித்து மீண்டும் எடுங்கள்.
+photo_edge || Print touches this edge, so part may be missing: {side}. || छपाई इस किनारे को छू रही है, कुछ हिस्सा छूट सकता है: {side}। || அச்சு இந்த விளிம்பைத் தொடுகிறது, ஒரு பகுதி விடுபட்டிருக்கலாம்: {side}.
+side_left || left || बायाँ || இடது
+side_right || right || दायाँ || வலது
+side_top || top || ऊपर || மேல்
+side_bottom || bottom || नीचे || கீழ்
+photo_read || Read the question || प्रश्न पढ़ें || கேள்வியை வாசி
+photo_anyway || Read it anyway || फिर भी पढ़ें || இருந்தாலும் வாசி
+photo_busy || Reading the page twice to check it. This can take half a minute. || जाँच के लिए पेज दो बार पढ़ा जा रहा है। आधा मिनट लग सकता है। || சரிபார்க்கப் பக்கம் இரண்டு முறை வாசிக்கப்படுகிறது. அரை நிமிடம் ஆகலாம்.
+photo_found || Questions found: {n} || मिले प्रश्न: {n} || கிடைத்த கேள்விகள்: {n}
+photo_none || No maths question was found. Try again closer to the page. || गणित का कोई प्रश्न नहीं मिला। पेज के और पास से फिर कोशिश करें। || கணிதக் கேள்வி எதுவும் இல்லை. பக்கத்திற்கு அருகில் மீண்டும் முயலுங்கள்.
+photo_missed || Another question may be on the page. Only one of the two readings saw it. || पेज पर एक और प्रश्न हो सकता है। दो में से एक ही बार वह दिखा। || பக்கத்தில் இன்னொரு கேள்வி இருக்கலாம். இரண்டு வாசிப்புகளில் ஒன்று மட்டுமே அதைக் கண்டது.
+photo_q || Question {n} || प्रश्न {n} || கேள்வி {n}
+photo_agreed || Both readings agree || दोनों बार एक ही पढ़ा गया || இரு வாசிப்புகளும் ஒன்றே
+photo_doubts || The two readings differ. Places to check: {n} || दोनों बार अलग पढ़ा गया। जाँचने की जगहें: {n} || இரு வாசிப்புகளும் வேறுபடுகின்றன. சரிபார்க்க வேண்டிய இடங்கள்: {n}
+photo_unclear || Not clear enough to use. Take a closer photo of this question. || उपयोग के लिए काफ़ी साफ़ नहीं। इस प्रश्न की पास से फ़ोटो लें। || பயன்படுத்தப் போதுமான தெளிவில்லை. இந்தக் கேள்வியை அருகில் படம் எடுங்கள்.
+photo_figure || This question needs a picture or table, and the photo reader has not checked it. Ask someone about the picture before you trust the answer. || इस प्रश्न में चित्र या तालिका चाहिए, और फ़ोटो पढ़ने वाले ने उसे नहीं जाँचा है। उत्तर पर भरोसा करने से पहले चित्र के बारे में किसी से पूछें। || இந்தக் கேள்விக்குப் படம் அல்லது அட்டவணை தேவை; அது சரிபார்க்கப்படவில்லை. விடையை நம்பும் முன் படத்தைப் பற்றி ஒருவரிடம் கேளுங்கள்.
+photo_which || Which is on the page, after "{before}"? || पेज पर "{before}" के बाद क्या है? || பக்கத்தில் "{before}" என்பதற்குப் பின் என்ன உள்ளது?
+photo_start || the start || शुरुआत || தொடக்கம்
+photo_nothing || Nothing there || वहाँ कुछ नहीं || அங்கே எதுவும் இல்லை
+photo_ask || Not sure? Ask someone to look, or take a closer photo. Do not guess. || पक्का नहीं? किसी से देखने को कहें या पास से फ़ोटो लें। अंदाज़ा न लगाएँ। || உறுதியில்லையா? ஒருவரைப் பார்க்கச் சொல்லுங்கள் அல்லது அருகில் படம் எடுங்கள். ஊகிக்காதீர்கள்.
+photo_choose || Choose an answer for every place that differs. || हर अलग जगह के लिए एक उत्तर चुनें। || வேறுபடும் ஒவ்வொரு இடத்திற்கும் ஒன்றைத் தேர்ந்தெடுங்கள்.
+photo_use || This is right, use this question || यह सही है, यही प्रश्न लें || இது சரி, இந்தக் கேள்வியைப் பயன்படுத்து
+photo_limit || Two readings can make the same mistake. If your answer seems odd, ask someone to compare the question with the page. || दोनों बार एक ही गलती हो सकती है। उत्तर अजीब लगे तो किसी से प्रश्न को पेज से मिलवाएँ। || இரு வாசிப்புகளும் ஒரே தவறைச் செய்யலாம். விடை விசித்திரமாக இருந்தால், கேள்வியைப் பக்கத்துடன் ஒப்பிடச் சொல்லுங்கள்.
+photo_off || Reading photos needs the internet and an AI key on the server. You can type the question or choose a problem instead. || फ़ोटो पढ़ने के लिए इंटरनेट और सर्वर पर AI कुंजी चाहिए। आप प्रश्न लिख सकते हैं या सूची से चुन सकते हैं। || படங்களை வாசிக்க இணையமும் சேவையகத்தில் AI சாவியும் தேவை. நீங்கள் கேள்வியைத் தட்டச்சு செய்யலாம் அல்லது கணக்கைத் தேர்ந்தெடுக்கலாம்.
+photo_type || Type the question || प्रश्न लिखें || கேள்வியைத் தட்டச்சு செய்
+err_NO_AI || AI reading is not set up on this server. || इस सर्वर पर AI से पढ़ना चालू नहीं है। || இந்தச் சேவையகத்தில் AI வாசிப்பு அமைக்கப்படவில்லை.
+err_PHOTO_FAILED || The photo could not be read just now. Try again in a minute. || फ़ोटो अभी नहीं पढ़ी जा सकी। एक मिनट में फिर कोशिश करें। || படத்தை இப்போது வாசிக்க முடியவில்லை. ஒரு நிமிடத்தில் மீண்டும் முயலுங்கள்.

@@ -30,10 +30,11 @@ from .curriculum_packs import build_bundled_curriculum_packs, get_bundled_pack_m
 from .diagrams import ImageError, compile_diagram
 from .exports import deserialize_pack_gzip, export_file, serialize_pack_gzip
 from .extractors import extract_prose_givens
-from .genai_gateway import LIVE, OFFLINE, GenAIGateway
+from .genai_gateway import LIVE, OFFLINE, GenAIError, GenAIGateway
 from .models import (ASTIntent, AudioOutputMode, DataTableSpec, DomainKind, IntentAction, IS17802ConformanceReport, LocaleCode, MSEGScene, PixelTopologySummary, ProseGivens, ScaffoldStage, SvaraPack,
                      WorkspaceMode)
 from .pedagogy import advance_guidance_fading_stage, normalize_vernacular_math_utterance
+from .photo import PhotoResult, read_photo
 from .session import LOCKED_MODES, DerivationSession, ExamModeLockError, SessionStateError, pack_digest
 from .speech import OutOfSymbolTableError, readback
 from .storage import SQLiteSessionStore
@@ -340,6 +341,26 @@ def api_import(req: ImportRequest, own: Optional[str] = Depends(owner)) -> Compi
     if res.pack and own:
         store().save_pack(res.pack, own)
     return res
+
+
+class PhotoRequest(BaseModel):
+    image_base64: str = Field(min_length=1, max_length=5_700_000)
+    locale: LocaleCode = LocaleCode.EN
+    send_to_google: Literal[True]  # the learner agreed to this photo being sent
+
+
+@app.post("/api/v5/photo", response_model=PhotoResult)
+def api_photo(req: PhotoRequest, own: Optional[str] = Depends(owner)) -> PhotoResult:
+    """Read the questions on a photographed page twice and report every disagreement. The photo is not stored."""
+    _no_open_assessment(own)
+    try:
+        data = base64.b64decode(re.sub(r"^data:[\w/+.-]+;base64,", "", req.image_base64), validate=True)
+    except ValueError as exc:
+        raise ImageError("The image data is not valid.", "BAD_IMAGE") from exc
+    try:
+        return read_photo(data, req.locale.value, _GENAI)
+    except GenAIError as exc:
+        return _err(503, "The photo could not be read just now.", "NO_AI" if exc.code == "NOT_CONFIGURED" else "PHOTO_FAILED")  # type: ignore[return-value]
 
 
 @app.post("/api/v5/compile")

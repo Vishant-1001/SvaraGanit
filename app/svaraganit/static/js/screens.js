@@ -33,7 +33,7 @@ export async function home(ctx) {
     h('a', { class: 'btn', href: `#/${r.data.status === 'open' ? 'work' : 'review'}/${r.data.session_id}` }, t(r.data.status === 'open' ? 'continue' : 'open_review'), h('span', { class: 'sr' }, `: ${r.data.pack.title}`)));
   const open = all.filter(r => r.data.status === 'open'), done = all.filter(r => r.data.status !== 'open');
   return { title: t('home_h'), el: h('div', {}, h1(t('home_h')), ctx.profile.name && h('p', {}, t('home_hello', { name: ctx.profile.name })), ctx.update && updateNote(ctx), !all.length && h('p', {}, t('home_empty')),
-    h('p', {}, h('a', { class: 'btn primary', href: '#/library' }, t('home_choose'))), open.length > 0 && [h('h2', {}, t('home_open')), h('ul', { class: 'list' }, open.map(row))], done.length > 0 && [h('h2', {}, t('home_done')), h('ul', { class: 'list' }, done.map(row))]) };
+    h('p', { class: 'row' }, h('a', { class: 'btn primary', href: '#/photo' }, t('photo_h')), h('a', { class: 'btn', href: '#/library' }, t('home_choose'))), open.length > 0 && [h('h2', {}, t('home_open')), h('ul', { class: 'list' }, open.map(row))], done.length > 0 && [h('h2', {}, t('home_done')), h('ul', { class: 'list' }, done.map(row))]) };
 }
 const updateNote = ctx => h('p', { class: 'note' }, t('set_update'), ' ', h('button', { type: 'button', onclick: () => ctx.update.postMessage('update') }, t('set_update_go')));
 
@@ -82,39 +82,9 @@ export async function review(ctx, id) {
 
 /* ---- import */
 const b64 = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => no(r.error); r.readAsDataURL(f); });
-export async function importer(ctx) {
-  await net.probe(); ctx.netState();
-  const inputs = h('div', {}), result = h('div', {}), on = net.state.reachable;
-  const kinds = ['text', 'table', 'image', 'svg', 'html', 'svara'], usable = k => on || k === 'text' || k === 'svara';
-  const pickKind = radio('kind', t('imp_what'), kinds.map(k => [k, t(`imp_${k}`)]), 'text'); pickKind.querySelectorAll('input').forEach(i => { i.disabled = !usable(i.value); });
-  let kind = 'text'; const v = id => f.querySelector(`#${id}`)?.value.trim() || '', file = () => f.querySelector('#ifile')?.files[0];
-  const accept = { table: '.csv,.md,.html,.json,.txt', image: 'image/png,image/jpeg', svg: '.svg,image/svg+xml', html: '.html,.htm', svara: '.svara' };
-  function draw() {
-    const paste = ['table', 'svg', 'html'].includes(kind);
-    inputs.replaceChildren(...[kind !== 'svara' && field('ititle', t('imp_title'), h('input', { type: 'text', maxlength: 200 })), kind !== 'svara' && field('iprose', t('imp_prose'), h('textarea', { maxlength: 8000 }), t('imp_prose_help')),
-      ['image', 'svg'].includes(kind) && radio('dom', t('imp_domain'), [['dc_circuit', t('dom_dc_circuit')], ['planar_geometry', t('dom_planar_geometry')]], 'dc_circuit'), kind !== 'text' && field('ifile', t('imp_file'), h('input', { type: 'file', accept: accept[kind] })), paste && field('ipaste', t('imp_paste'), h('textarea', { spellcheck: 'false' })),
-      ['text', 'html'].includes(kind) && field('ifirst', t('imp_first'), h('input', { type: 'text', class: 'maths', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' }), t(on ? 'imp_first_help' : 'type_help')), net.state.genai && ['text', 'image'].includes(kind) && h('label', { class: 'opt' }, h('input', { type: 'checkbox', id: 'iai' }), t('imp_ai'))].filter(Boolean));
-  }
+/* What the server made of a problem, and the ways to finish it. Shared by the import and photo screens. */
+export function resultView(ctx, result) {
   const bad = e => { const m = errorText(e); result.replaceChildren(h('p', { class: 'error', tabindex: -1 }, m)); announce(m); };
-  async function run(e) {
-    e.preventDefault(); go.disabled = true; go.textContent = t('imp_busy'); announce(t('imp_busy'));
-    try {
-      if (kind === 'svara') { if (!file()) throw { code: 'EMPTY' }; const p = await readSvara(file()); await keep(p); return; }
-      if (!net.state.reachable) { await keep(localPack()); return; }
-      let text = v('ipaste'); if (['table', 'svg', 'html'].includes(kind) && file()) { if (file().size > 200000) throw { code: 'TOO_LARGE' }; text = await file().text(); }
-      const body = { title: v('ititle'), locale: ctx.lang, problem_text: v('iprose'), first_line: v('ifirst') || null, use_genai: !!f.querySelector('#iai')?.checked };
-      if (kind === 'table') { if (!text) throw { code: 'EMPTY' }; body.table_text = text; } if (kind === 'html') body.html_text = text || null; if (kind === 'svg') { if (!text) throw { code: 'EMPTY' }; body.svg_text = text; }
-      if (kind === 'image') { if (!file()) throw { code: 'EMPTY' }; if (file().size > 4_000_000) throw { code: 'BAD_IMAGE' }; body.image_base64 = await b64(file()); }
-      if (['image', 'svg'].includes(kind)) body.domain = picked(f, 'dom');
-      show(await net.api('POST', '/import', body), body);
-    } catch (x) { bad(x); } finally { go.disabled = false; go.textContent = t('imp_go'); }
-  }
-  function localPack() {
-    const text = v('iprose'), first = v('ifirst') || (text.match(/[^,:;।\n]*=[^,:;।\n]*$/m) || [''])[0].trim(); if (!first) throw { code: text ? 'NEEDS_EQUATION' : 'EMPTY' };
-    const ast = K.parse(first); if (ast.kind !== 'eq') throw { code: 'NEEDS_EQUATION' };
-    const syms = K.symbolsIn(ast), givens = {}; for (const m of text.matchAll(/([A-Za-z]\w*)\s*=\s*(-?\d+(?:\.\d+)?)(?!\s*[-+*/^\w(])/g)) if (syms.includes(m[1]) && syms.length > 1) givens[m[1]] = Number(m[2]);
-    return { schema_version: '5.0.0', pack_id: `import_${K.sha256(text + first).slice(0, 16)}`, title: v('ititle') || text.slice(0, 80) || first, problem_statement: text, domain: 'algebra', locale: ctx.lang, allowed_symbols: syms, prose_givens: givens, initial_expression: K.unparse(ast), initial_ast: ast, relations: [], source_note: '[OFFLINE-DETERMINISTIC]' };
-  }
   const withFirst = (p, line) => { const ast = K.parse(line); if (ast.kind !== 'eq') throw { code: 'NEEDS_EQUATION' }; const text = K.unparse(ast); return { ...p, pack_id: `${p.pack_id}_${K.sha256(text).slice(0, 6)}`, initial_expression: text, initial_ast: ast, allowed_symbols: [...new Set([...K.symbolsIn(ast), ...p.allowed_symbols])] }; };
   async function keep(p) { await db.savePack(ctx.profile.id, p); announce(t('imp_ready')); ctx.go(`practice/${encodeURIComponent(p.pack_id)}`); }
   function show(r, body) {
@@ -134,6 +104,40 @@ export async function importer(ctx) {
       } else kids.push(h('h3', {}, t('imp_firstline')), h('p', {}, maths(p.initial_ast, ctx.lang)), h('button', { type: 'button', class: 'primary', onclick: () => keep(dress(p)).catch(bad) }, t('imp_save')));
     }
     result.replaceChildren(h('section', { class: 'sheet' }, kids.filter(Boolean))); head.focus();
+  }
+  return { bad, keep, show };
+}
+export async function importer(ctx) {
+  await net.probe(); ctx.netState();
+  const inputs = h('div', {}), result = h('div', {}), on = net.state.reachable, { bad, keep, show } = resultView(ctx, result);
+  const kinds = ['text', 'table', 'image', 'svg', 'html', 'svara'], usable = k => on || k === 'text' || k === 'svara';
+  const pickKind = radio('kind', t('imp_what'), kinds.map(k => [k, t(`imp_${k}`)]), 'text'); pickKind.querySelectorAll('input').forEach(i => { i.disabled = !usable(i.value); });
+  let kind = 'text'; const v = id => f.querySelector(`#${id}`)?.value.trim() || '', file = () => f.querySelector('#ifile')?.files[0];
+  const accept = { table: '.csv,.md,.html,.json,.txt', image: 'image/png,image/jpeg', svg: '.svg,image/svg+xml', html: '.html,.htm', svara: '.svara' };
+  function draw() {
+    const paste = ['table', 'svg', 'html'].includes(kind);
+    inputs.replaceChildren(...[kind !== 'svara' && field('ititle', t('imp_title'), h('input', { type: 'text', maxlength: 200 })), kind !== 'svara' && field('iprose', t('imp_prose'), h('textarea', { maxlength: 8000 }), t('imp_prose_help')),
+      ['image', 'svg'].includes(kind) && radio('dom', t('imp_domain'), [['dc_circuit', t('dom_dc_circuit')], ['planar_geometry', t('dom_planar_geometry')]], 'dc_circuit'), kind !== 'text' && field('ifile', t('imp_file'), h('input', { type: 'file', accept: accept[kind] })), paste && field('ipaste', t('imp_paste'), h('textarea', { spellcheck: 'false' })),
+      ['text', 'html'].includes(kind) && field('ifirst', t('imp_first'), h('input', { type: 'text', class: 'maths', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' }), t(on ? 'imp_first_help' : 'type_help')), net.state.genai && ['text', 'image'].includes(kind) && h('label', { class: 'opt' }, h('input', { type: 'checkbox', id: 'iai' }), t('imp_ai'))].filter(Boolean));
+  }
+  async function run(e) {
+    e.preventDefault(); go.disabled = true; go.textContent = t('imp_busy'); announce(t('imp_busy'));
+    try {
+      if (kind === 'svara') { if (!file()) throw { code: 'EMPTY' }; const p = await readSvara(file()); await keep(p); return; }
+      if (!net.state.reachable) { await keep(localPack()); return; }
+      let text = v('ipaste'); if (['table', 'svg', 'html'].includes(kind) && file()) { if (file().size > 200000) throw { code: 'TOO_LARGE' }; text = await file().text(); }
+      const body = { title: v('ititle'), locale: ctx.lang, problem_text: v('iprose'), first_line: v('ifirst') || null, use_genai: !!f.querySelector('#iai')?.checked };
+      if (kind === 'table') { if (!text) throw { code: 'EMPTY' }; body.table_text = text; } if (kind === 'html') body.html_text = text || null; if (kind === 'svg') { if (!text) throw { code: 'EMPTY' }; body.svg_text = text; }
+      if (kind === 'image') { if (!file()) throw { code: 'EMPTY' }; if (file().size > 4_000_000) throw { code: 'BAD_IMAGE' }; body.image_base64 = await b64(file()); }
+      if (['image', 'svg'].includes(kind)) body.domain = picked(f, 'dom');
+      show(await net.api('POST', '/import', body), body);
+    } catch (x) { bad(x); } finally { go.disabled = false; go.textContent = t('imp_go'); }
+  }
+  function localPack() {
+    const text = v('iprose'), first = v('ifirst') || (text.match(/[^,:;।\n]*=[^,:;।\n]*$/m) || [''])[0].trim(); if (!first) throw { code: text ? 'NEEDS_EQUATION' : 'EMPTY' };
+    const ast = K.parse(first); if (ast.kind !== 'eq') throw { code: 'NEEDS_EQUATION' };
+    const syms = K.symbolsIn(ast), givens = {}; for (const m of text.matchAll(/([A-Za-z]\w*)\s*=\s*(-?\d+(?:\.\d+)?)(?!\s*[-+*/^\w(])/g)) if (syms.includes(m[1]) && syms.length > 1) givens[m[1]] = Number(m[2]);
+    return { schema_version: '5.0.0', pack_id: `import_${K.sha256(text + first).slice(0, 16)}`, title: v('ititle') || text.slice(0, 80) || first, problem_statement: text, domain: 'algebra', locale: ctx.lang, allowed_symbols: syms, prose_givens: givens, initial_expression: K.unparse(ast), initial_ast: ast, relations: [], source_note: '[OFFLINE-DETERMINISTIC]' };
   }
   const go = h('button', { class: 'primary' }, t('imp_go')), f = h('form', { class: 'sheet', onsubmit: run }, pickKind, inputs, go);
   pickKind.addEventListener('change', e => { kind = e.target.value; result.replaceChildren(); draw(); }); draw();

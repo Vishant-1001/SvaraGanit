@@ -1,7 +1,7 @@
 """axe-core on every screen in three themes, reflow at 320 px, target size, focus and headings. Not a substitute for screen-reader testing."""
 import pytest
 
-SCREENS = ["home", "library", "practice/ncert_hi_circuit_10", "example/tn_ta_algebra_09", "import", "settings", "help"]
+SCREENS = ["home", "library", "practice/ncert_hi_circuit_10", "example/tn_ta_algebra_09", "import", "photo", "settings", "help"]
 SMALL = """() => [...document.querySelectorAll('button, a, input:not([type=radio]):not([type=checkbox]), select, textarea, label.opt, summary')].filter(e => e.offsetParent && !e.closest('.skip') && e.id !== 'skip')
   .map(e => [e.getBoundingClientRect(), e.outerHTML.slice(0, 90)]).filter(([r]) => r.height < 43.5 || r.width < 43.5).map(x => x[1])"""
 WIDE = "() => document.documentElement.scrollWidth - document.documentElement.clientWidth"

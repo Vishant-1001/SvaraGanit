@@ -11,7 +11,7 @@ These are intended uses. No school or organisation is using it yet.
 ## Why it can grow
 
 - **Little load on the server.** Checking, speech text, Braille and storage run on the learner's device.
-- **Small download.** The whole app is about 360 KiB before compression.
+- **Small download.** The whole app is about 380 KiB before compression.
 - **Works offline** after the first visit.
 - **AI is optional**, so ordinary practice has no cost per question.
 - **Languages are data.** Word lists and interface text are separate from the maths. A new language still needs number grammar, wording and expert review.

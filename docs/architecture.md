@@ -25,7 +25,7 @@ flowchart LR
 | Exact fractions, never floating point | A line must not be judged by rounding | Algebra is limited to supported forms |
 | One canonical expression tree (SvaraAST) | Speech, Braille, MathML and checking all describe the same structure | |
 | AI proposes, fixed rules decide | A model can be wrong with confidence | Some valid AI proposals are rejected |
-| No build step or framework | The whole app is about 360 KiB uncompressed | More hand-written code |
+| No build step or framework | The whole app is about 380 KiB uncompressed | More hand-written code |
 
 ## Checking a line
 

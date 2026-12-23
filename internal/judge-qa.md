@@ -4,7 +4,7 @@ Updated 23 December 2026. Statements about the app come from its tests. Statemen
 
 ## 1. Have you tested this with blind students?
 
-No, not yet. It has not been tested with NVDA or TalkBack either. We have 245 automated tests, including keyboard-only use, automated accessibility checks in three colour themes, and 320-pixel layout. Those find faults, but they cannot show that a blind student finds it usable. That is our next step.
+No, not yet. It has not been tested with NVDA or TalkBack either. We have 288 automated tests, including keyboard-only use, automated accessibility checks in three colour themes, and 320-pixel layout. Those find faults, but they cannot show that a blind student finds it usable. That is our next step.
 
 *Update this answer as soon as any testing has happened.*
 
@@ -85,4 +85,4 @@ Most work happens on the learner's device, which helps. The server is a single p
 | "0% false acceptance" or "0% leakage" | True only of a few examples we wrote |
 | "Tested on NCERT, SCERT or IBPS items" | The problems are original |
 | "Works with TalkBack and NVDA" | Not tested |
-| "18/18 tests" | An earlier build. It is now 245 |
+| "18/18 tests" | An earlier build. It is now 288 |

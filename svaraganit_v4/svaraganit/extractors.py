@@ -1,4 +1,4 @@
-"""Real NumPy 2D Raster Topology Analyzer (Betti B1 via Euler Planar Cavity Duality), Prose Parser & Multi-Header DI Table Compiler."""
+"""Prose givens, equation candidates and pixel cycle-rank evidence. Diagram graphs are built in `diagrams/`, tables in `tables.py`."""
 
 from __future__ import annotations
 
@@ -7,14 +7,9 @@ import re
 from typing import Dict, List, Optional, Sequence, Tuple
 import numpy as np
 
-from .models import (
-    DataTableSpec,
-    LocaleCode,
-    PixelTopologySummary,
-    ProseGivens,
-    TableCellSpec,
-    VerificationTier,
-)
+from .lexicon import clean_text
+from .models import PixelTopologySummary, ProseGivens
+from .tables import compile_data_table, verbalize_table_cell  # noqa: F401  (public v4/v5 import path)
 
 
 def _count_connected_components(mask: np.ndarray, eight_connected: bool = True) -> int:
@@ -118,9 +113,8 @@ def analyze_raster_topology_numpy(
             raw_junctions += 1
 
     # Cluster nearby junction pixels into logical graph vertices
+    # a plain closed loop has no junction; it counts as one vertex carrying a self-loop
     logical_vertices = max(c_fg, (raw_junctions + 1) // 2 + endpoints)
-    if betti_holes >= 1 and logical_vertices < 2:
-        logical_vertices = 3
     logical_edges = max(0, betti_holes + logical_vertices - c_fg)
 
     return PixelTopologySummary(
@@ -133,132 +127,61 @@ def analyze_raster_topology_numpy(
     )
 
 
+_SYM = r"(angle_[A-Z]|[A-Za-z]_?[0-9]+|[A-Za-z]_[A-Za-z]|[A-Z]{2}|[A-Za-z])"
+_AND = r"(?:\s*(?:,|and|&|और|तथा|மற்றும்|\|\|)\s*)+"
+
+
+def _canon(sym: str) -> str:
+    m = re.fullmatch(r"([A-Za-z])([0-9]+)", sym)
+    return f"{m.group(1)}_{m.group(2)}" if m else sym
+
+
 def extract_prose_givens(problem_text: str) -> ProseGivens:
+    """Read `symbol = value` pairs and the stated series/parallel structure from Hindi, Tamil or English text.
+
+    Only what is written is returned. The angle sum of a triangle is a theorem, so it is set when a triangle is named.
     """
-    Deterministically extract numeric symbol bindings (e.g., R_1 = 4, R2 = 6 Ω, V = 12V, angle_A = 60)
-    and parallel/triangle structural cues from Hindi, Tamil, or English STEM prose.
-    """
-    normalized = problem_text.translate(
-        str.maketrans("०१२३४५६७८९௦௧௨௩௪௫௬௭௮௯", "01234567890123456789")
-    )
+    text = clean_text(problem_text)
+    text = re.sub(r"[∠](?=\s*[A-Z]\b)\s*", "angle_", text)
     symbols: Dict[str, float] = {}
-    for m in re.finditer(r"\b([A-Za-z]+(?:_?[0-9A-Za-z]+)?)\s*=\s*(-?[0-9]+(?:\.[0-9]+)?)", normalized):
-        raw_sym, raw_val = m.group(1), float(m.group(2))
-        # Canonicalize R1 -> R_1 while leaving angle_A or V untouched
-        m_sub = re.fullmatch(r"([A-Za-z])([0-9]+)", raw_sym)
-        sym = f"{m_sub.group(1)}_{m_sub.group(2)}" if m_sub else raw_sym
-        symbols[sym] = raw_val
+    for m in re.finditer(rf"(?<![A-Za-z0-9_*+/^(.-]){_SYM}\s*=\s*(-?[0-9]+(?:\.[0-9]+)?)(?![0-9]*\s*[*/+^(]|[0-9.]*[A-Za-z]_|\s*-\s*[0-9A-Za-z])", text):
+        before = text[: m.start()].rstrip()[-1:]
+        if before and before in "+-*/^=":
+            continue  # tail of a longer equation, not a given
+        symbols[_canon(m.group(1))] = float(m.group(2))
 
-    parallel_cues = len(
-        re.findall(
-            r"(?:parallel|समानांतर|पार्श्व|பக்க\s*இணைப்பு|\|\|)",
-            normalized,
-            flags=re.IGNORECASE,
-        )
-    )
-    angle_sum: Optional[float] = None
-    if re.search(r"(?:triangle|त्रिभुज|முக்கோணம்)", normalized, flags=re.IGNORECASE):
-        angle_sum = 180.0
+    # drop values and units so "R_2 = 6 ओम और R_3 = 12 ओम समानांतर" reads "R_2 और R_3 समानांतर"
+    unit = r"(?:Ω|ohms?|ओम|ओह्म|ஓம்|V|volts?|वोल्ट|வோல்ட்)"
+    flat = re.sub(rf"\s*=\s*-?[0-9.]+(?<!\.)\s*(?:{unit}(?![A-Za-z_]))?", " ", text)
+    group = rf"((?:{_SYM[1:-1]})(?:{_AND}(?:{_SYM[1:-1]}))+)"
+    par = r"(?:in parallel|parallel|समानांतर|समान्तर|पार्श्व|பக்க\s*இணைப்ப?ு?|இணையாக|பக்கவாட்டில்|பக்க)"
+    filler = r"(?:\s*(?:are|is|connected|both|ohms?|joined|placed|में|आपस|दोनों|இரண்டும்|ஆகியவை|ஆகியன))*\s*"
+    groups: List[List[str]] = []
+    for m in re.finditer(group + filler + par, flat, re.I):
+        g = [_canon(x) for x in re.findall(_SYM, m.group(1))]
+        g = [x for x in g if x.startswith("R")]
+        if len(g) >= 2 and g not in groups:
+            groups.append(g)
+    ser = r"(?:in series|series|श्रेणीक्रम|श्रेणी|தொடர்)"
+    # "R_1, R_2 and R_3 in series" names all three; taking only the last one would verify a wrong diagram
+    series = [_canon(x) for m in re.finditer(rf"((?:{_SYM[1:-1]})(?:{_AND}(?:{_SYM[1:-1]}))*){filler}{ser}", flat, re.I) for x in re.findall(_SYM, m.group(1)) if x.startswith("R")]
+    series = [x for x in series if not any(x in g for g in groups)]
+    has_parallel = bool(groups) or bool(re.search(r"parallel|समानांतर|समान्तर|पार्श्व|பக்க\s*இணைப்பு|\|\|", text, re.I))
+    triangle = re.search(r"triangle|त्रिभुज|முக்கோண|[△∆]", text, re.I)
+    return ProseGivens(symbols=symbols, expected_parallel_pairs=1 if has_parallel else 0, expected_angle_sum_deg=180.0 if triangle else None,
+                       parallel_groups=groups, series_symbols=list(dict.fromkeys(series)), source_text=text)
 
-    return ProseGivens(
-        symbols=symbols,
-        expected_parallel_pairs=1 if parallel_cues > 0 else 0,
-        expected_angle_sum_deg=angle_sum,
-    )
 
-
-def compile_data_table(
-    table_id: str,
-    title: str,
-    raw_table_text: str,
-    caption: str = "",
-    unit_hint: Optional[str] = None,
-) -> DataTableSpec:
-    """
-    Compile a CSV or Markdown pipe multi-header Data Interpretation table (IBPS/SSC/CUET/NCERT)
-    into a header-pinned DataTableSpec with numeric extraction and integrity checks.
-    """
-    lines = [ln.strip() for ln in raw_table_text.strip().splitlines() if ln.strip()]
-    parsed_rows: List[List[str]] = []
-    for ln in lines:
-        if re.fullmatch(r"[\|\-\s:]+", ln):
+def extract_equations(problem_text: str) -> List[str]:
+    """Candidate equations written in the text, longest first. Each one still has to pass the parser."""
+    out: List[str] = []
+    text = re.sub(r"\b(?!angle_)(?:[A-Za-z]{3,}|[a-z]{2})\b", "\n", clean_text(problem_text))  # ordinary words separate candidates
+    for part in re.split(r"[^A-Za-z0-9_.()\[\]+\-−×*/÷^²³= ]|\.(?=\s|$)", text):
+        part = " ".join(part.split())
+        if part.count("=") != 1 or not all(x.strip() for x in part.split("=")) or not re.search(r"[A-Za-z]", part):
             continue
-        if "|" in ln:
-            parts = [c.strip() for c in ln.strip("|").split("|")]
-        else:
-            parts = [c.strip() for c in ln.split(",")]
-        if any(parts):
-            parsed_rows.append(parts)
-
-    if len(parsed_rows) < 2 or len(parsed_rows[0]) < 2:
-        return DataTableSpec(
-            table_id=table_id,
-            title=title,
-            caption=caption,
-            column_headers=[],
-            row_headers=[],
-            cells=[],
-            verification_tier=VerificationTier.TIER_3_ABSTAINED,
-        )
-
-    col_headers = parsed_rows[0]
-    width = len(col_headers)
-    if any(len(r) != width for r in parsed_rows[1:]):
-        return DataTableSpec(
-            table_id=table_id,
-            title=title,
-            caption=caption,
-            column_headers=col_headers,
-            row_headers=[r[0] for r in parsed_rows[1:] if r],
-            cells=[],
-            verification_tier=VerificationTier.TIER_2_DISCLOSED_AMBIGUITY,
-        )
-
-    row_headers: List[str] = []
-    cells: List[TableCellSpec] = []
-    for r_idx, row in enumerate(parsed_rows[1:]):
-        r_head = row[0]
-        row_headers.append(r_head)
-        for c_idx in range(1, width):
-            raw_cell = row[c_idx]
-            cleaned_num = raw_cell.replace(",", "")
-            m_num = re.search(r"-?[0-9]+(?:\.[0-9]+)?", cleaned_num)
-            num_val = float(m_num.group(0)) if m_num else None
-            detected_unit = unit_hint
-            if "%" in raw_cell:
-                detected_unit = "%"
-            elif "₹" in raw_cell or "Rs" in raw_cell:
-                detected_unit = "INR"
-            cells.append(
-                TableCellSpec(
-                    row_idx=r_idx,
-                    col_idx=c_idx - 1,
-                    row_header=r_head,
-                    col_header=col_headers[c_idx],
-                    raw_value=raw_cell,
-                    numeric_value=num_val,
-                    unit=detected_unit,
-                )
-            )
-
-    return DataTableSpec(
-        table_id=table_id,
-        title=title,
-        caption=caption,
-        column_headers=col_headers[1:],
-        row_headers=row_headers,
-        cells=cells,
-        verification_tier=VerificationTier.TIER_1_VERIFIED,
-    )
-
-
-def verbalize_table_cell(table: DataTableSpec, row_idx: int, col_idx: int, locale: LocaleCode = LocaleCode.HI) -> str:
-    """Header-pinned screen-reader announcement so blind DI exam takers never lose row/column context."""
-    match = next((c for c in table.cells if c.row_idx == row_idx and c.col_idx == col_idx), None)
-    if not match:
-        raise IndexError(f"Cell ({row_idx}, {col_idx}) out of bounds for table {table.table_id}.")
-    if locale == LocaleCode.HI:
-        return f"पंक्ति {match.row_header}, स्तंभ {match.col_header}: मान {match.raw_value}"
-    if locale == LocaleCode.TA:
-        return f"வரிசை {match.row_header}, நெடுவரிசை {match.col_header}: மதிப்பு {match.raw_value}"
-    return f"Row {match.row_header}, Column {match.col_header}: {match.raw_value}"
+        if re.fullmatch(r"\w+ ?= ?-?[0-9.]+ ?[A-Za-z]?", part):  # a stated value with its unit, not an equation to solve
+            continue
+        if part not in out:
+            out.append(part)
+    return sorted(out, key=len, reverse=True)

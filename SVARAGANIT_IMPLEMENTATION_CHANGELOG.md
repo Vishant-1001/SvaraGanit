@@ -1,3 +1,54 @@
+# SvaraGanit implementation changelog
+
+## 23 December 2026: shorter step announcements
+
+| Files | Reason | New behaviour | Test | Result | Limitations |
+|---|---|---|---|---|---|
+| `ast_engine.py`, `static/js/kernel.js`, `scripts/build_shared_data.py` | Five worked steps took more than 16 syllables, and one hid part of the line | Over the limit, the app names the values put in, the move made on both sides, or the old and new part. It does so only when that is unambiguous | `test_announcements.py`, `test_kernel_parity.py` | 34 of 34 steps fit; 245 tests pass | With the app set to Tamil, three steps of problems written in Hindi or English still take 17, 20 and 25 |
+| `lexicon.py`, `static/js/kernel.js` | The English counter was wrong for words such as "is", "sides" and "ninety" | Matches hand counts for 64 words the app uses | `test_announcements.py` | Pass | Still an estimate |
+
+## 23 December 2026: v5.0 completed
+
+**Result:** 240 of 240 tests and 24 of 24 benchmark items pass. Work is on branch `build/v5-complete`. The starting point is tagged `v5-imported-baseline`.
+
+| Files | Reason | New behaviour | Test | Limitations |
+|---|---|---|---|---|
+| `static/js/*`, `index.html`, `styles.css`, `sw.js`, `locales/`, `data/` | The old page depended on the server and covered few of the screens | Complete web app in three languages that works offline | `tests/frontend/` | Not used with a real screen reader |
+| `static/js/kernel.js`, `scripts/build_shared_data.py` | Checking was not possible offline | The maths engine runs in the browser from the same data as Python | `test_kernel_parity.py` | Two engines to maintain |
+| `verification.py`, `ast_engine.py`, `pedagogy.py` | Steps were not checked against known values throughout | Exact checking and eight mistake rules | `test_verification.py` | Supported algebra only |
+| `diagrams/`, `schematics.py`, `concordance.py` | Figures were accepted by counting loops, which let wrong circuits through | The full labelled graph must agree with the text; doubt is disclosed | `test_diagrams.py` | Clean drawings only |
+| `tables.py` | Multi-row headers and missing values were unreliable | Header paths, spans, missing values and cell calculations | `test_tables.py` | 60 rows by 24 columns |
+| `speech.py`, `lexicon.py`, `leakage.py` | Number words were incomplete, and hints could reveal answers in words | Numbers 0 to 9999 in three languages, mixed numbers, stronger answer check | `test_speech.py`, `test_leakage.py` | Real audio not tested |
+| `session.py`, `storage.py`, `api.py` | Records could be reset, and profiles were not separated | Append-only records, private profiles, offline saving, database upgrades | `test_api_v5.py`, `test_security.py` | Records do not prove authorship |
+| `genai_gateway.py`, `compiler.py` | AI output needed stricter control | Optional, checked and labelled, with a rule-based fallback | `test_genai_gateway.py`, `test_genai_workflow.py` | Not run against live Gemini |
+| `braille.py`, `exports.py`, `acr.py` | Exports were incomplete | Nemeth and Bharati files, teacher page, JSON record and self-report | `test_packs_and_braille.py`, `test_app.py` | No expert review |
+| `scripts/svarabench.py`, `benchmarks/` | Some old benchmark figures were typed in, not measured | Every figure is computed | The runner itself | Items written by the team |
+| `requirements*.txt`, `.env.example`, `scripts/start.*`, `scripts/test.ps1` | Setup was not repeatable | Pinned packages and one-command start and test | Installed in a clean environment | `start.sh` not run |
+
+### Faults found during final testing and fixed
+
+- A table row whose only value was blank was mistaken for a header.
+- One transfer task had the same answer as its worked example.
+- "One and a half" was not recognised as a number, so a hint could have revealed such an answer.
+- Two tabs saving at the same moment could overwrite each other. The check and the save are now a single step.
+- The page scrolled sideways at 320 px with very large Hindi text.
+- `scripts/test.ps1` left out the AI workflow test and could have missed a crashed group.
+
+Two browser tests failed now and then because they read the page too early. Slowing the browser reproduced both. The tests now wait for the right state, and the assessment test also checks that no other page is ever displayed.
+
+### Changes to earlier behaviour
+
+- The assessment is called "Offline assessment slate", no longer "certified". The v4 test was updated.
+- A drawing of bare wires with no readable components is now Tier 3. The v5.0 test was updated.
+- The gateway no longer contains a mock reply. Its v5.0 test now exercises the real validation.
+- The old `static/app.js` moved to `archive_v4_baseline/v5_0_frontend/app.js`.
+
+---
+
+# Earlier record, 7 December 2026
+
+The text below is unchanged. Its test counts and claims describe the earlier build.
+
 # SVARAGANIT v5.0 — IMPLEMENTATION CHANGELOG (`baseline-v4` $\longrightarrow$ `v5-refoundation`)
 
 > **Deliverable:** `SVARAGANIT_IMPLEMENTATION_CHANGELOG.md`  

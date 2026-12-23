@@ -1,15 +1,29 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "svaraganit"
 version = "5.0.0"
-description = "SvaraGanit v5.0 — Offline-First Screen-Reader STEM & Data-Interpretation Workspace, NumPy Raster Betti Concordance, Given-Aware SymPy Tutor & Zero-AI Exam Slate"
-requires-python = ">=3.11"
+description = "Accessible, offline, step-by-step mathematics workspace in Hindi, Tamil and English"
+requires-python = ">=3.12"
 dependencies = [
-    "sympy>=1.13",
-    "pydantic>=2.7",
     "fastapi>=0.115",
     "numpy>=2.0",
+    "pillow>=11",
+    "pydantic>=2.7",
+    "sympy>=1.13",
     "uvicorn>=0.30",
 ]
+
+[project.scripts]
+svaraganit = "svaraganit.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["svaraganit*"]
+
+[tool.setuptools.package-data]
+svaraganit = ["static/**/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

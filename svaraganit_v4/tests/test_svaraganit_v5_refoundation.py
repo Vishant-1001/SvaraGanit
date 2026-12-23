@@ -176,53 +176,17 @@ def test_di_table_compiler_and_genai_gateway_validation() -> None:
     hi_cell = verbalize_table_cell(table, 0, 1, LocaleCode.HI)
     assert "Madurai" in hi_cell and "FY25" in hi_cell and "150" in hi_cell
 
+    # Contract change (v5): the gateway no longer accepts mock payloads. Replies now go through the real HTTP path
+    # in tests/integration/test_genai_gateway.py; here we check the validator that every reply must pass.
     gw = GenAIGateway(allow_live_api=False, min_confidence=0.75)
-    # Valid colloquial GenAI fallback payload passes schema & symbol validation
-    resolved = gw.resolve_spoken_intent(
-        utterance="कृपया समीकरण में चार दोनों ओर से कम कर दीजिए",
-        locale=LocaleCode.HI,
-        current_expression="2*x + 4 = 18",
-        allowed_symbols=["x"],
-        mock_genai_payload_for_eval={
-            "action": "SUB_BOTH_SIDES",
-            "operand_expr": "4",
-            "target_symbol": None,
-            "readback_text": "Subtract 4 from both sides — confirm?",
-            "confidence": 0.91,
-        },
-    )
+    good = {"action": "SUB_BOTH_SIDES", "operand_expr": "4", "target_symbol": None, "confidence": 0.91}
+    resolved = gw.validate_intent(good, ["x"], LocaleCode.HI)
     assert resolved.action == "SUB_BOTH_SIDES"
     assert resolved.provenance == "live_genai"
-
-    # Low-confidence GenAI intent MUST abstain cleanly
     with pytest.raises(OutOfSymbolTableError):
-        gw.resolve_spoken_intent(
-            utterance="अस्पष्ट वाक्य",
-            locale=LocaleCode.HI,
-            current_expression="2*x + 4 = 18",
-            allowed_symbols=["x"],
-            mock_genai_payload_for_eval={
-                "action": "SUB_BOTH_SIDES",
-                "operand_expr": "4",
-                "readback_text": "?",
-                "confidence": 0.42,
-            },
-        )
-
-    # Hallucinated out-of-table variable from GenAI MUST be blocked!
-    with pytest.raises(Exception):
-        gw.resolve_spoken_intent(
-            utterance="अस्पष्ट वाक्य",
-            locale=LocaleCode.HI,
-            current_expression="2*x + 4 = 18",
-            allowed_symbols=["x"],
-            mock_genai_payload_for_eval={
-                "action": "COMMIT_EXPRESSION",
-                "operand_expr": "z = 99",
-                "readback_text": "z = 99",
-                "confidence": 0.95,
-            },
-        )
+        gw.validate_intent({**good, "confidence": 0.42}, ["x"], LocaleCode.HI)
+    with pytest.raises(OutOfSymbolTableError):
+        gw.validate_intent({"action": "COMMIT_EXPRESSION", "operand_expr": "z = 99", "confidence": 0.95}, ["x"], LocaleCode.HI)
 
 
 # ============================================================================
@@ -292,7 +256,8 @@ def test_e2e_pwa_and_v5_api_compile_practice_teacher_exam_acr() -> None:
     packs = client.get("/api/v5/packs").json()
     assert len(packs) >= 6
 
-    # 2. Live Compilation endpoint with real 2D raster bitmap -> TIER_1_VERIFIED
+    # 2. Contract change (v5): a bare wire outline contains no resistors or battery. v5.0 marked it verified because
+    #    its loop count matched; it must abstain. Real drawings are covered in tests/unit/test_diagrams.py.
     r_comp = client.post(
         "/api/v5/compile",
         json={
@@ -308,7 +273,7 @@ def test_e2e_pwa_and_v5_api_compile_practice_teacher_exam_acr() -> None:
         },
     )
     assert r_comp.status_code == 200
-    assert r_comp.json()["scene"]["verification_tier"] == "TIER_1_VERIFIED"
+    assert r_comp.json()["scene"]["verification_tier"] == "TIER_3_ABSTAINED"
 
     # 3. NCERT Circuit Session: Given Substitution + Spoken "invert both sides" (which crashed v4.0!)
     sid = "e2e_circuit_v5"

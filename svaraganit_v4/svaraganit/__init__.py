@@ -1,3 +1,3 @@
-"""SvaraGanit v4.0 core reference engine."""
+"""SvaraGanit: accessible multi-step mathematics workspace."""
 
-__version__ = "4.0.0"
+__version__ = "5.0.0"

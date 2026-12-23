@@ -313,7 +313,9 @@ def test_integration_fastapi_practice_and_exam_lock_workflow() -> None:
 
     r_exp = client.get("/api/v4/sessions/s_exam/export")
     assert r_exp.status_code == 200
-    assert "CERTIFIED OFFLINE EXAM SLATE" in r_exp.json()["teacher_print_html"]
+    # Contract change (v5): nobody has certified this tool, so the export no longer says so.
+    assert "OFFLINE ASSESSMENT SLATE" in r_exp.json()["teacher_print_html"]
+    assert "CERTIFIED" not in r_exp.json()["teacher_print_html"]
 
 
 # ============================================================================

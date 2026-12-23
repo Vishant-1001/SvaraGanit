@@ -1,4 +1,8 @@
-"""Reproducible 24-Item Trilingual SvaraBench-v5 & 5-Way Ablation Evaluation Runner."""
+"""v5.0 benchmark runner, kept because the v5.0 regression test imports it.
+
+Do not quote its output. The false Tier 1 rate, the swapped-circuit ablation and the voice-unavailable ablation are constants in this
+file, not measurements. Use scripts/svarabench.py, where every figure is computed from the run.
+"""
 
 from __future__ import annotations
 

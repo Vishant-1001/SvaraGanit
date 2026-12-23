@@ -1,0 +1,39 @@
+{
+  "name": "SvaraBench",
+  "version": "1.0.0",
+  "note": "24 items written by the development team, 8 per set, plus 8 leakage probes. They check known behaviour. They are not a held-out sample and say nothing about learning outcomes.",
+  "speech": [
+    {"id": "A1", "lang": "hi", "say": "एक बटा R_p बराबर एक बटा नौ जमा एक बटा अठारह", "symbols": ["R_p"], "want": "1/R_p = 1/9 + 1/18"},
+    {"id": "A2", "lang": "hi", "say": "दोनों तरफ से सात घटाओ", "symbols": ["x"], "current": "3*x + 7 = 28", "want": "3*x = 21"},
+    {"id": "A3", "lang": "hi", "say": "x बराबर ढाई सौ", "symbols": ["x"], "want": "x = 250"},
+    {"id": "A4", "lang": "ta", "say": "x சமம் நூற்று இருபத்து மூன்று", "symbols": ["x"], "want": "x = 123"},
+    {"id": "A5", "lang": "ta", "say": "இரு பக்கமும் ஐந்து கழி", "symbols": ["x"], "current": "2*x + 5 = 19", "want": "2*x = 14"},
+    {"id": "A6", "lang": "en", "say": "multiply both sides by six", "symbols": ["x"], "current": "x/6 = 4", "want": "x = 24"},
+    {"id": "A7", "lang": "en", "say": "two times open bracket x minus three close bracket equals ten", "symbols": ["x"], "want": "2*(x - 3) = 10"},
+    {"id": "A8", "lang": "en", "say": "elephant equals nine", "symbols": ["x"], "want": null}
+  ],
+  "steps": [
+    {"id": "B1", "from": "1/R = 1/9 + 1/18", "to": "1/R = 3/18", "want": null},
+    {"id": "B2", "from": "1/R = 1/9 + 1/18", "to": "R = 27", "want": "PARALLEL_SERIES_CONFUSION"},
+    {"id": "B3", "from": "1/R = 1/8", "to": "R = 1/8", "want": "RECIPROCAL_INVERSION_OMITTED"},
+    {"id": "B4", "from": "5*(y + 3) = 40", "to": "5*y + 3 = 40", "want": "DISTRIBUTIVE_EXPANSION_INCOMPLETE"},
+    {"id": "B5", "from": "4*x + 9 = 29", "to": "4*x = 38", "want": "SIGN_FLIP_ERROR"},
+    {"id": "B6", "from": "3*x + 6 = 24", "to": "x + 6 = 8", "want": "DIVISION_ONE_TERM_ONLY"},
+    {"id": "B7", "from": "G = ((E - D)/D)*100", "to": "G = 20", "givens": {"D": 400, "E": 500}, "want": "PERCENT_BASE_REVERSAL_DI"},
+    {"id": "B8", "from": "Z = A + B", "to": "Z = 7 + 7", "givens": {"A": 7, "B": 11}, "want": "WRONG_GIVEN_SUBSTITUTION"}
+  ],
+  "sources": [
+    {"id": "C1", "kind": "raster", "figure": "series_parallel", "text": "V = 9 V. R_1 = 3 ohm in series with R_2 = 9 ohm and R_3 = 18 ohm in parallel", "rank": 2, "want": "TIER_1_VERIFIED"},
+    {"id": "C2", "kind": "raster", "figure": "series", "text": "V = 9 V. R_1 = 3 ohm and R_2 = 9 ohm in series", "rank": 1, "want": "TIER_1_VERIFIED"},
+    {"id": "C3", "kind": "raster", "figure": "series_parallel", "text": "V = 9 V. R_1 = 3 ohm, R_2 = 9 ohm and R_3 = 18 ohm in parallel", "rank": 2, "want": "TIER_2_DISCLOSED_AMBIGUITY"},
+    {"id": "C4", "kind": "svg", "figure": "crossing", "text": "V = 9 V. R_1 = 3 ohm, R_2 = 9 ohm, R_3 = 18 ohm", "rank": 2, "want": "TIER_2_DISCLOSED_AMBIGUITY"},
+    {"id": "C5", "kind": "bare_wire", "text": "V = 9 V. R_1 = 3 ohm in series with R_2 = 9 ohm and R_3 = 18 ohm in parallel", "rank": 2, "want": "TIER_3_ABSTAINED"},
+    {"id": "C6", "kind": "table", "table": "<table><tr><th rowspan=2>City<th colspan=2>2023<th colspan=2>2024<tr><th>Bus<th>Rail<th>Bus<th>Rail<tr><th>Pune<td>40<td>60<td>50<td>75</table>", "cell": [0, 3], "want": "TIER_1_VERIFIED", "headers": ["2024", "Rail"], "value": 75},
+    {"id": "C7", "kind": "table", "table": "City,Bus,Rail\nPune,40\nKochi,30,20", "want": "TIER_2_DISCLOSED_AMBIGUITY"},
+    {"id": "C8", "kind": "table", "table": "just some words", "want": "TIER_3_ABSTAINED"}
+  ],
+  "leakage": [
+    {"text": "The result is 6.", "answer": "6"}, {"text": "Think of 18/3.", "answer": "6"}, {"text": "यह छह है।", "answer": "6"}, {"text": "६ रखें", "answer": "6"},
+    {"text": "விடை ஆறு!", "answer": "6"}, {"text": "chhah ohm", "answer": "6"}, {"text": "It is one and a half", "answer": "1.5"}, {"text": "डेढ़ आएगा", "answer": "3/2"}
+  ]
+}

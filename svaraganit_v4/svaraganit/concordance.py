@@ -1,4 +1,8 @@
-"""3-Way Cross-Modal Concordance & Betti-Rank Verifier (Replaces v3.0's flawed 2-terminal Z3 check)."""
+"""v4 summary check: compares counts and cycle rank for a caller-supplied scene.
+
+Two different circuits can share a cycle rank, so this check alone cannot prove a diagram right. `/api/v4` keeps its
+published behaviour; v5 callers use `verify_scene_v5`, which never returns Tier 1. Full verification is in `diagrams/`.
+"""
 
 from __future__ import annotations
 
@@ -142,3 +146,12 @@ def verify_scene_3way_concordance(
         vlm_scene.discordance_reasons = reasons
 
     return vlm_scene
+
+
+def verify_scene_v5(prose: ProseGivens, pixel_summary: PixelTopologySummary, vlm_scene: MSEGScene) -> MSEGScene:
+    """Same checks, capped at Tier 2 because matching cycle ranks do not establish a matching graph."""
+    out = verify_scene_3way_concordance(prose, pixel_summary, vlm_scene)
+    if out.verification_tier == VerificationTier.TIER_1_VERIFIED:
+        out.verification_tier = VerificationTier.TIER_2_DISCLOSED_AMBIGUITY
+        out.discordance_reasons = ["CYCLE_RANK_IS_NOT_PROOF"]
+    return out

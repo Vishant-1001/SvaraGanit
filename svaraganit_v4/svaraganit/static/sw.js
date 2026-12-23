@@ -1,36 +1,15 @@
-const CACHE_NAME = "svaraganit-v5-offline-v1";
-const PRECACHE_URLS = [
-  "/",
-  "/manifest.json",
-  "/static/styles.css",
-  "/static/app.js",
-  "/api/v5/packs",
-  "/api/v5/acr"
-];
-
-self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_URLS)).then(() => self.skipWaiting())
-  );
+/* The server fills in the two placeholders from the actual files, so any change to a file is a new version. */
+const VERSION = '__VERSION__', FILES = __FILES__, CACHE = `svaraganit-${VERSION}`;
+self.addEventListener('install', e => {
+  e.waitUntil((async () => { const c = await caches.open(CACHE); await c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))); if (!self.registration.active) await self.skipWaiting(); })());
 });
-
-self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    ).then(() => self.clients.claim())
-  );
+self.addEventListener('message', e => { if (e.data === 'update') self.skipWaiting(); });
+self.addEventListener('activate', e => {
+  e.waitUntil((async () => { for (const k of await caches.keys()) if (k.startsWith('svaraganit-') && k !== CACHE) await caches.delete(k); await self.clients.claim(); })());
 });
-
-self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") return;
-  event.respondWith(
-    fetch(event.request)
-      .then((networkResp) => {
-        const clone = networkResp.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-        return networkResp;
-      })
-      .catch(() => caches.match(event.request))
-  );
+/* App files come from the cache as one consistent set. The API is never cached. */
+self.addEventListener('fetch', e => {
+  const u = new URL(e.request.url);
+  if (e.request.method !== 'GET' || u.origin !== location.origin || !FILES.includes(u.pathname)) return;
+  e.respondWith((async () => (await (await caches.open(CACHE)).match(u.pathname)) || fetch(e.request))());
 });

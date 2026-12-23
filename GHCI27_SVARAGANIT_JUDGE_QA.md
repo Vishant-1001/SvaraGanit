@@ -1,51 +1,88 @@
-# GHCI 27 — SVARAGANIT v5.0 (`स्वरगणित`) TOUGH JUDGE Q&A BANK
+# GHCI 27: SvaraGanit v5.0 judge questions
 
-> **Deliverable:** `GHCI27_SVARAGANIT_JUDGE_QA.md`  
-> **Principle:** Every answer leads with hard technical, legal, or competitive evidence — zero hand-waving, zero inflated claims, and explicit separation of tested engineering vs. planned human studies.
+Updated 23 December 2026. Statements about the app come from its tests. Statements about other products and rules come from the team's [source register](SVARAGANIT_SOURCE_REGISTER.csv), collected by 7 December. Check those again before the finale.
 
----
+## 1. Have you tested this with blind students?
 
-### Q1. *"MathVoice (`mathvoice.app`) already lets blind students edit equations by voice, and MathCAT is built into NVDA 2026.1. Why isn't SvaraGanit reinventing the wheel?"*
-- **Direct Answer:** We tested and cite both directly. First, as of **`MathCAT v0.7.8` (released Nov 16, 2026)**, `MathCAT` supports 15 languages for **read-only** MathML speech and **still supports ZERO Indian languages** (no Hindi, Tamil, Marathi, or Kannada). Second, **`MathVoice` is an English-only, single-formula syntactic LaTeX editor** (*"change denominator to n"*) — it has no `SymPy` mathematical equivalence engine, no awareness of problem givens or schematic topology, no multi-step derivation ledger with `<=16`-syllable step-diffs, no Data Interpretation table navigator, and no offline zero-AI exam slate. `SvaraGanit` leverages standard W3C `<math>` so desktop English `NVDA+MathCAT` users keep full refreshable Braille support, while solving the end-to-end **vernacular multi-step solving and scribe-free exam workflow** neither tool addresses.
+No, not yet. It has not been tested with NVDA or TalkBack either. We have 245 automated tests, including keyboard-only use, automated accessibility checks in three colour themes, and 320-pixel layout. Those find faults, but they cannot show that a blind student finds it usable. That is our next step.
 
----
+*Update this answer as soon as any testing has happened.*
 
-### Q2. *"What about I-Stem (`istemai.com`) in India or codemantra? Don't universities already use I-Stem to convert STEM PDFs?"*
-- **Direct Answer:** Yes — and that distinction is central to our strategy. `I-Stem NClude` and `codemantra` remediate inaccessible PDFs into **static, read-only accessible documents** (`Word` / `HTML+MathML`). Once `I-Stem` makes a Class 10 physics worksheet or IBPS mock paper *readable*, the blind student still faces the **"doing mathematics" wall**: how do you work out 5 steps of algebra or fractions without overwriting pegs on a Taylor Frame or dictating to a human scribe? `SvaraGanit` sits **downstream as an ecosystem complement** — importing problems and giving the learner an eyes-free derivation scratchpad, answer-blind `SymPy` misconception hints, and a zero-AI exam slate.
+## 2. Where is generative AI essential?
 
----
+It handles what fixed rules cannot:
 
-### Q3. *"Where is Generative AI actually essential here? Couldn't this just be a deterministic SymPy + regex app?"*
-- **Direct Answer:** Pure deterministic software fails at **two open-world boundaries**, and pure GenAI fails at **mathematical truth** — which is why our neuro-symbolic split is strictly bounded:
-  1. **Where Deterministic Software Fails (GenAI's Job):** Real textbook STEM problems mix unstructured Hindi/Tamil/English prose with raster diagrams, and students speak colloquial code-mixed phrases outside rigid command grammars. Our `GenAIGateway` (`Gemini 2.5 Flash` structured JSON) proposes diagram node-edge graphs (`Path C`), extracts open-phrased givens, and resolves colloquial speech into typed `ASTIntent` JSON.
-  2. **Where GenAI Fails (Deterministic Engine's Job):** Frontier VLMs score `<20%` on fine-grained diagram grounding (`Math Blind`, *ICLR 2026*) and unconstrained speech-to-LaTeX suffers `39.7%` CER (`S2L`, *ICLR 2026*). Therefore, **every GenAI proposal is gated deterministically** by our `NumPy` 2D Raster Betti Cycle-Rank ($\beta_1$) Concordance Verifier, strict `OutOfSymbolTableError` symbol whitelisting, `<1s` Learner Read-Back confirmation, given-aware `SymPy` verification, and our trilingual + rational-equivalence answer-leakage scrubber.
+- turning an open sentence into an equation
+- interpreting a spoken phrase our word grammar does not recognise
+- giving a second reading of a figure
+- rewording a hint
 
----
+Gemini only proposes. Fixed rules check every reply, and AI can lower our confidence in a figure but never raise it. Everything AI produces is labelled.
 
-### Q4. *"What happens when your AI encounters a smudged textbook diagram or an unsupported biology/optics figure?"*
-- **Direct Answer:** It **never silently guesses**. Our 3-Way Concordance Verifier enforces three explicit tiers:
-  - **`TIER_1_VERIFIED`:** Prose givens (`Path A`), `NumPy` 2D raster cavity Betti rank $\beta_1$ (`Path B`), and proposed graph (`Path C`) all agree (`0.0%` false-Tier-1 acceptance on adversarial series-vs-parallel swaps in `SvaraBench-v5`).
-  - **`TIER_2_DISCLOSED_AMBIGUITY`:** Prose givens verify, but a smudged wire causes `Path B` vs. `Path C` Betti mismatch. The UI blocks untagged solving, announces the exact ambiguity, and offers either a **10-second Sighted-Teacher Confirmation Card** or a **Solo Learner Explicit Assumption Tag (`[Assumed_Parallel_Branch]`)** printed clearly on the exported grading sheet.
-  - **`TIER_3_ABSTAINED`:** Blurry scans (`sharpness < 0.45`) or out-of-scope freeform diagrams (biology, ray optics) trigger immediate honest abstention.
+**Be ready for the follow-up:** "Have you run it with Gemini?" Unless you have by then, the honest answer is: "The integration is built and tested against a stand-in, not yet against Google's service."
 
----
+## 3. Isn't this just an algebra checker with AI added?
 
-### Q5. *"Indian board and competitive exams (CBSE, CUET, IBPS, UPSC) ban AI tools during tests. Doesn't training a blind student on an AI workspace hurt them on exam day?"*
-- **Direct Answer:** That exact regulatory catch (`CBSE CwSN Computer Rules` & `XRCVC Annexure V Assistive Technology Exam SOP`, which explicitly mandate disabling spell-check, predictive text, and AI assistants) drove our dual-mode architecture. Switching to **`Certified Offline Exam Slate Mode`** enforces a **hard state and HTTP `403` lock (`ExamModeLockError`)** disabling all GenAI endpoints, hints, and `SymPy` validity grading while keeping the **exact same eyes-free structure-chunk AST navigator and 4-Tile/voice syntactic derivation ledger** working 100% offline, sealed by a **mode- & pack-salted SHA-256 hash chain** so practice steps can never spoof exam steps. *(Note: We claim technical conformity with XRCVC's zero-AI SOP, not pre-existing official board certification, which each institution/board grants per exam.)*
+The checking is deliberately not AI, because a learner must be able to trust it. AI widens what the learner can bring in and how they can say it. Without AI they can still practise offline. With it, they are not limited to problems someone has already prepared.
 
----
+## 4. MathCAT and MathVoice exist. What is new?
 
-### Q6. *"Won't voice dictation fail in a noisy 45-student Indian classroom or cause TalkBack to echo into the microphone?"*
-- **Direct Answer:** We engineered two safeguards specifically for that reality:
-  1. **Zero-Mic Parity (`4-Tile Structural Action Bar`):** 100% of derivations (`Subtract/Add Both Sides`, `Divide/Multiply Both Sides`, `Invert Both Sides`, `Substitute Givens`) execute via big `>=48px` touch tiles or `Alt+1..4` keyboard shortcuts with the microphone unplugged (`Ablation 5`: `100%` completion with zero mic).
-  2. **Echo-Safe Voice Gate:** In `Screen-Reader Native Mode`, browser `window.speechSynthesis` is hard-disabled (`0` voice collisions), and tapping `Speak Step` enforces a **`200 ms` post-TalkBack settle delay + `35 ms` `880 Hz` ready pip** followed by a **`<1s` Read-Back Confirmation Gate** so ASR noise slips are discarded before `SymPy` ever logs a misconception.
+By our research, MathCAT reads maths aloud but had no Indian-language speech, and MathVoice edits single formulas by voice in English. SvaraGanit is about multi-step working in Hindi, Tamil and English: checking each line, naming the mistake, handling tables and circuits, and working offline. We use standard MathML, so it is meant to work alongside tools like MathCAT.
 
----
+## 5. What about services that make PDFs accessible, such as I-Stem?
 
-### Q7. *"Have you actually tested this with real blind students yet?"*
-- **Direct Answer:** **Not yet — 0 external human participants have been run to date, and we state that explicitly in our IS 17802 Accessibility Conformance Report (`/api/v5/acr`).** What *is* verified and reproducible today in our repository (`18/18` passing `pytest` tests + 24-item `SvaraBench-v5`) is mathematical correctness, `0.0%` trilingual/fractional answer leakage, `0.0%` false-Tier-1 circuit swaps, `74.84%` compound-equation syllable reduction (`39.75 -> 10.0` syllables), single-focus ARIA DOM semantics, and offline PWA functionality. We have prepared a full counterbalanced crossover protocol ($N = 8\text{–}10$ consenting adult BLV `TalkBack`/`NVDA` learners) separating **Track A Pure Accessibility (`Exam Slate`)** from **Track B Unassisted Post-Test Conceptual Transfer** for the Round 2 window.
+They make a question readable. We help with what comes next, which is working it out. The two fit together.
 
----
+## 6. What if the AI or the app misreads a diagram?
 
-### Q8. *"If the app is free forever for blind students, who pays and why won't your unit economics collapse?"*
-- **Direct Answer:** Offline practice, 4-Tile derivations, and Exam Slate mode run locally at **`₹0.00` marginal cloud cost**, and even online GenAI-assisted compilation costs just **`₹0.66/problem` fully loaded** (including `₹0.28` Gemini Flash + `₹0.38` human `TIER_2` QA!). We sell white-label B2B Embed SDKs (`₹24,999/mo`) to **Indian competitive-exam platforms (`IBPS/SSC/CUET` 4%-quota batches, often co-funded by Bank CSR)** and Campus Portals (`₹14,999/mo`) to **University Enabling Units (`RPwD Rule 15` & `NAAC` budgets)**. That yields a **`63.2%–67.8%` fully loaded gross margin** even while each B2B institution cross-subsidizes **250 free community blind learners**, reaching lean team break-even at just **16 institutional customers**.
+There are three outcomes: clear and matching the text, uncertain, or refused. An uncertain figure cannot be used until the learner chooses a reading or says a teacher checked it, and that choice is recorded.
+
+In our 8 benchmark figures and tables, none of the unsafe ones was accepted as clear. That is a small set we wrote ourselves, using clean drawings. We have not measured scans or phone photos, and the app does not read labels inside pictures.
+
+## 7. Exams ban AI. Does this help on exam day?
+
+The assessment slate turns off hints, checks, AI and voice, and works offline. It was designed with the XRCVC procedure on assistive technology in mind. No exam body has approved it. It also locks only our app, so it cannot stop someone opening another one. We call it a practice slate.
+
+## 8. Can a student fake the record?
+
+The record shows whether it was changed after it was written. It does not prove who did the work, and someone could rebuild a whole record before it was ever saved. We do not claim otherwise.
+
+## 9. Does voice work in a noisy classroom?
+
+No step needs voice. Everything can be done with large buttons or the keyboard. We have tested the voice flow with a simulated recogniser, not with real speakers or noise. Browser speech recognition may also send audio to the browser's maker, and the app tells the learner so.
+
+## 10. Did you test on real course material in an Indian language?
+
+The bundled Hindi and Tamil problems are original. We wrote them at Class 9 and 10 level. They are **not** copied from NCERT or SCERT books. Learners can add their own problems.
+
+*The contest brief asks for real course material, so close this gap before Round 2 if you can.*
+
+## 11. What is your measurable before and after?
+
+| Measure | Before | After |
+|---|---|---|
+| Syllables to hear after each step, average | 12.2 for the whole line | 9.7 for the change only |
+| Worked steps announced in 16 syllables or fewer | 29 of 34 in our first full build | 34 of 34 |
+| Unsafe figures accepted | 2 of 3 by counting loops | 0 of 3 |
+| Answer-revealing hints caught | 1 of 8 by exact match | 8 of 8 |
+
+These measure the software on our own examples. They are not evidence of better learning.
+
+## 12. Who pays?
+
+Learners use it free. The app needs no AI or cloud service for practice, so a learner's running cost is close to nothing. Our plan is to charge test-preparation companies and university support units. Prices and margins are estimates in our [business model](SVARAGANIT_BUSINESS_MODEL_AND_UNIT_ECONOMICS_V4.md). We have no customers and have not tested the prices.
+
+## 13. Can it scale?
+
+Most work happens on the learner's device, which helps. The server is a single process with one database file, suitable for a classroom. A public service would need HTTPS hosting, access control, request limits and a larger database. None of that is built.
+
+## Do not say
+
+| Avoid | Reason |
+|---|---|
+| "Certified" or "secure" exam | No approval, and it locks only this app |
+| "74.84% fewer syllables" or "more than 50%" | From the old benchmark; the current average saving is about 20% |
+| "0% false acceptance" or "0% leakage" | True only of a few examples we wrote |
+| "Tested on NCERT, SCERT or IBPS items" | The problems are original |
+| "Works with TalkBack and NVDA" | Not tested |
+| "18/18 tests" | An earlier build. It is now 245 |

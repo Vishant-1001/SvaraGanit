@@ -1,48 +1,53 @@
-# GHCI 27 — SVARAGANIT (`स्वरगणित`) COMPETITION STRATEGY & 6-PILLAR SCORECARD
+# GHCI 27: SvaraGanit competition strategy
 
-> **Deliverable:** `GHCI27_SVARAGANIT_COMPETITION_STRATEGY.md`  
-> **Official Rules Re-Verified On:** December 7, 2026  
-> **Primary Official Sources:**  
-> 1. [GHCI 27 Hackathon Contest Portal (MyCareernet)](https://mycareernet.co/mycareernet/contests/AnitaB-org-India-GHCI-27-Hackathon-Human-Cen-324)  
-> 2. [GHCI 27 Official Theme & Problem Statement Document](https://mycareernet.co/events/ghci-27-hackathon-problem-statements/)
+Updated 23 December 2026 for v5.0. Rules checked the same day on the [official contest page](https://mycareernet.co/mycareernet/contests/AnitaB-org-India-GHCI-27-Hackathon-Human-Cen-324). Dates and tasks are in the [submission checklist](GHCI27_SVARAGANIT_SUBMISSION_CHECKLIST.md).
 
----
+## The pitch
 
-## 1. Reconfirmed Official GHCI 27 Rules, Track 2 Mandate & Deadlines
+> "For a blind student, an accessible PDF makes a maths question readable. It does not give them anywhere to work it out. SvaraGanit is that place: line-by-line working in Hindi, Tamil and English, by ear, that keeps going without the internet."
 
-| Rule / Requirement | Exact Official Specification (Verified Dec 7, 2026) | `SvaraGanit v5.0` Compliance Status |
-| :--- | :--- | :--- |
-| **Theme & Selected Track** | *"Human-Centered AI: Solving for Scale, Solving for All"* $\to$ **Problem Statement 2: Accessible Learning** (*"Make education personal, inclusive, and accessible, so learners from every background can reach the knowledge they need."*) | **100% Aligned** — Strictly focused on Track 2; zero dilution across other tracks. |
-| **Official "What a Strong Entry Shows" Clause** | *"It names one learner group and one real barrier, is tested on real course material in at least one Indian language, and can show a measurable before-and-after on comprehension or access."* | **Satisfied:** Names **Blind & Low-Vision secondary/competitive-exam learners**, barrier **scribe-dependent multi-step math/table/diagram solving**, tested on **NCERT Hindi, TN SCERT Tamil & IBPS DI tables**, with reproducible before/after metrics in `benchmark_results_v5.json`. |
-| **Mandatory GenAI Core** | *"GenAI must be a core component of your proposed solution."* Any programming language, framework, or open/commercial GenAI model is permitted provided rights & dependencies are listed in Round 2. | **Satisfied:** Bounded neuro-symbolic `GenAIGateway` (`Gemini 2.5 Flash` structured JSON scene/given proposer, colloquial code-mixed `ASTIntent` resolver, and answer-redacted Socratic hint verbalizer) paired with deterministic `SymPy`/`NumPy` verification. |
-| **Team & Eligibility Rules** | Individuals or teams of **1–4 members**; **every team must include at least one woman**; max 1 team & 1 problem statement per participant; only **Team Lead** can upload submissions. | **Verified** in `GHCI27_SVARAGANIT_SUBMISSION_CHECKLIST.md`. |
-| **Round 1 Submission (`Dec 11–13, 2026`)** | Direct plain-text entry on MyCareernet portal; **maximum 500 words**; **PDF format NOT accepted** in Round 1. Shortlist announced **Dec 16, 2026**. | Ready (475-word plain-text Round 1 brief included in Section 3 below). |
-| **Round 2 Submission (`Jan 1–3, 2027` window; build `Dec 17 – Jan 3`)** | **(1) Presentation (`PPT`)**, **(2) Prototype Demo Video (`3–5 min`, `.mp4`, `<= 100 MB`)**, and **(3) Accessible Source Code Repository (`GitHub` link)** covering overview, stack/architecture, GenAI components, data processing, security/privacy/responsible AI, and scalability. | Full-stack working application + PWA + test suite + benchmark harness already implemented in repository! |
-| **Finalists & Grand Finale** | Finalists announced **Jan 11, 2027**; Live pitch & prototype demo before expert jury at **KTPO, Bengaluru (`Jan 20–22, 2027`)** for `₹1,50,000` / `₹1,00,000` / `₹50,000` prizes. | Demo engineered for zero-crash offline resilience on stage at KTPO. |
+**Learner group:** blind and low-vision students in Classes 9 and 10, and entrance-exam candidates.
+**Barrier:** no practical way to do multi-step maths without sight or a scribe.
 
----
+## Against the six criteria
 
-## 2. Official Six-Dimension Evaluation Criteria Scorecard
+The page names six criteria and gives no weights.
 
-*Transparency Note:* MyCareernet publishes the **exact six qualitative evaluation pillars** below without disclosing numeric percentage weights per pillar (nor judges' private preferences). We evaluate `SvaraGanit v5.0` rigorously across all six official pillars:
+| Criterion | What we can show | What is weak |
+|---|---|---|
+| Problem understanding | One group and one barrier. A 2021 Vidhi Centre audit found 63.6% of sampled NCERT chapters not fully accessible | We have not spoken with learners about this version |
+| Innovation | Working, mistake diagnosis, tables, circuits and offline use around one shared maths structure | Similar single features exist elsewhere. Claim the combination, not each part |
+| Effective use of GenAI | Clear limits: AI proposes, fixed rules check, results are labelled | **Never run with live Gemini. This is the largest risk under the rules** |
+| Technical feasibility | Working app, 245 tests, full journey with the server stopped | Not tested on an Android phone. Figures tested on clean drawings only |
+| Human-centred design | Keyboard, touch and voice routes; three colour themes; private by default | **No screen-reader or learner testing** |
+| Impact and scalability | Runs on the learner's device with no AI cost for practice | No evidence of better learning, no customers, no public hosting |
 
-| Official GHCI 27 Dimension | Likely Jury Expectation (Based on Published Rules & GHCI 24/25 Winners) | What `SvaraGanit v5.0` Demonstrates Today (`Verified in Repo`) | Evidence to Show Jury | What Could Weaken Score & Residual Gap Before Jan 3 |
-| :--- | :--- | :--- | :--- | :--- |
-| **1. Problem Understanding** | Sharp focus on one real underserved learner group and a specific structural barrier, not generic "AI education". | Pinpoints why *reading* accessible PDFs (`I-Stem`/`MathCAT`) still leaves blind Indian learners unable to *work out* multi-step Hindi/Tamil equations, circuits, and IBPS DI tables without overwriting a Taylor Frame or hiring a scribe. | `Vidhi` (`63.6%/95.5%` NCERT/SCERT failure), `MathCAT v0.7.8` (`0` Indic languages), `XRCVC`零-AI exam SOP, Supreme Court `Yash Dodani` orders. | *Risk:* Sounding like a generic PDF reader. *Mitigation:* Lead immediately with **active multi-step derivation + Practice-to-Exam continuity**. |
-| **2. Innovation** | Originality of workflow & mechanism backed by honest prior-art awareness (`Team Light` GHCI 25 standard). | Single canonical `SvaraAST` uniting: (a) **3-Way Concordance** (`Prose <-> NumPy Raster Betti B1 <-> VLM`), (b) **Single-Focus Indic `स्वर-पाठ` Chunk Folding + `<=16`-Syllable LCA Diffs**, (c) **Given-Aware `SymPy` + Trilingual/Rational 0%-Leakage Scrubber**, and (d) **Mode-Salted SHA-256 Offline Exam Slate**. | Live `SvaraBench-v5` 5-way ablation table + explicit contrast table vs. `MathVoice`, `MathCAT`, `I-Stem`, and `Kanak`. | *Risk:* Overclaiming pure-math invention. *Mitigation:* Frame honestly as **applied neuro-symbolic & assistive-HCI systems innovation**. |
-| **3. Effective Use of GenAI** | GenAI performs indispensable multimodal/linguistic work that rules alone cannot, while deterministic guards prevent hallucination. | GenAI proposes diagram/given structures from messy STEM prose/images and resolves natural colloquial Hinglish/Tamil commands into `ASTIntent` JSON; `NumPy` Betti checks, `OutOfSymbolTableError`, `<1s` Read-Back, and `SymPy` enforce mathematical truth. | Architecture split diagram + `genai_gateway.py` confidence/symbol/leakage unit tests + live `TIER_2` honest ambiguity demo. | *Gap to finish in Round 2:* Record live `GEMINI_API_KEY` camera-photo compilation clips across 30+ physical smartphone photos (`SvaraBench-90`). |
-| **4. Technical Feasibility** | Clean, runnable GitHub repo, real persistence, real tests, offline viability on `₹8,000` phones, zero hardcoded demo cheats. | Full-stack `FastAPI + SymPy + NumPy + SQLite3 + <80KB Vanilla Semantic PWA + Service Worker` running locally in `<5 ms` per step with `18/18` passing automated tests. | Live repo walkthrough, `test_execution_report_v5.log`, `benchmark_results_v5.json`, and Airplane-Mode offline demo. | *Gap to finish in Round 2:* Package optional `pypdfium2` rasterizer for multi-page PDF uploads alongside text/table/bitmap compilation. |
-| **5. Human-Centered Design** | Genuine screen-reader usability, non-voice parity, low-vision reflow, learner autonomy, student privacy. | `Screen-Reader Native Mode` (`speechSynthesis` OFF, zero `<math>` double-focus), **Non-Voice 4-Tile Structural Action Bar (`Alt+1..4`)**, `200 ms` silence-gated mic + `<1s` Read-Back, `19.6:1` Yellow-on-Black 400% zoom, 1-tap shared-phone guest wipe. | Live `TalkBack`/`NVDA` audio capture + `IS 17802` Machine-Readable JSON ACR (`/api/v5/acr`). | *Critical unvalidated gap (disclosed honestly):* Run the prepared **$N=8\text{–}10$ adult BLV learner crossover usability study** during Dec 17 – Jan 1! |
-| **6. Impact & Scalability** | Measurable access/comprehension delta + sustainable economics keeping learner access free. | Quantitative `SvaraBench-v5` deltas (`0%` false-Tier-1 diagram swaps, `0%` answer leakage, `>50%` syllable reduction) + `₹0` free learner PWA funded by `₹14,999–₹24,999/mo` Test-Prep & University Enabling Unit SDK (`63%–68%` fully loaded gross margin). | Bottom-up unit economics table (`16` institutional accounts = cash-flow break-even + `4,000` sponsored free BLV learners). | *Risk:* Claiming official CBSE/NTA board certification. *Mitigation:* State clearly: **architecturally conformant with XRCVC zero-AI SOP; institutional approval required per exam**. |
+The challenge brief, as recorded on 7 December, also asks for testing on real course material in an Indian language and a measurable before-and-after. We have original Hindi and Tamil problems and software measurements only.
 
----
+## Best use of the time before 1 January
 
-## 3. Ready-to-Use Competition Narrative & Round 1 (`<= 500` Words) Plain-Text Submission
+1. Run live Gemini and record what works and what fails.
+2. Try the app with NVDA and TalkBack, and fix what breaks.
+3. Watch even two or three blind learners use it, with consent, and compare it with how they work now.
+4. Add a small set of real Hindi and Tamil textbook problems that you have the right to use.
+5. Record the video, then finish the slides.
 
-### 3.1 12-Second Hook
-> *"Blind students in India don't drop Math and Science after Grade 7 because they can't understand equations — they drop out because reading an accessible PDF still gives them no non-visual scratchpad to work out five steps of algebra, circuits, or Data Interpretation without a human scribe. **SvaraGanit (`स्वरगणित`)** is that eyes-free derivation workspace and zero-AI exam slate in Hindi, Tamil, and English."*
+If time runs short, do the first two.
 
-### 3.2 Ready-to-Paste Round 1 Plain-Text Portal Entry (`462 Words` — Strictly `<= 500` Words, Zero PDF Needed)
+## Round 1 text
+
+This is the text prepared on 7 December, unchanged. This repository does not show whether it was submitted. If it was, judges may compare it with Round 2, so be ready to correct these points:
+
+| Round 1 said | True of this version |
+|---|---|
+| Tested on Hindi NCERT, Tamil SCERT and IBPS items | Tested on original problems written at that level |
+| Cuts syllables per step by more than 50% | Average falls from 12.2 to 9.7, about 20%. All 34 worked steps are within 16 |
+| 0% false acceptance of figures and 0% answer leakage | None found in 8 figure and table items and 8 hint probes that we wrote |
+| Operates offline on low-cost Android phones | Works offline in Edge on Windows. Android not tested |
+| Figures checked by loop count (Betti number) | Replaced. The whole labelled graph is now compared, because loop counts let wrong circuits through |
+| Zero screen-reader double-speaking | Built to avoid it. Not confirmed with a real screen reader |
+| Read-back in under one second, and ready for noisy classrooms | Not measured with real speech |
+| Scribe-free exam slate | A practice slate with no official approval |
 
 ```text
 PROBLEM & TARGET LEARNER

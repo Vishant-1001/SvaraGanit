@@ -1,41 +1,61 @@
-# GHCI 27 — SVARAGANIT v5.0 (`स्वरगणित`) SUBMISSION & COMPLIANCE CHECKLIST
+# GHCI 27: SvaraGanit submission checklist
 
-> **Deliverable:** `GHCI27_SVARAGANIT_SUBMISSION_CHECKLIST.md`  
-> **Verified Against:** [MyCareernet Official GHCI 27 Contest Portal](https://mycareernet.co/mycareernet/contests/AnitaB-org-India-GHCI-27-Hackathon-Human-Cen-324) (Checked Dec 7, 2026)
+Rules checked on the [official contest page](https://mycareernet.co/mycareernet/contests/AnitaB-org-India-GHCI-27-Hackathon-Human-Cen-324) on 23 December 2026. A tick means it was verified. Everything else is open.
 
----
+## Key dates
 
-## 1. Team & Registration Eligibility Gate (`Before Dec 10, 2026, 1:29 PM IST`)
-- [ ] **Team Size `1–4` Verified:** All members registered via the official MyCareernet team formation link under **My Team**.
-- [ ] **Mandatory Woman Participant Verified:** At least **one woman team member** has accepted her team invite under **My Team** (teams without at least one woman are automatically disqualified).
-- [ ] **Single-Team & Single-Challenge Rule Verified:** Every member belongs to **only one team**, and the team is submitting **exclusively to Problem Statement 2: Accessible Learning**.
-- [ ] **Team Lead Upload Access Verified:** Confirmed who holds the **Team Lead** account (only the Team Lead can upload Round 1 and Round 2 submissions).
+| Date | Event |
+|---|---|
+| 11 to 13 December 2026 | Round 1, now closed |
+| 16 December 2026 | Shortlist announced |
+| **1 to 3 January 2027** | **Round 2 submission** |
+| 11 January 2027 | Finalists announced |
+| 20 January 2027 | Finale at KTPO, Bengaluru. The FAQ says 20 to 22 January, exact date to be announced |
 
----
+## Team
 
-## 2. Round 1 Idea Submission Gate (`Dec 11–13, 2026`)
-- [x] **Plain-Text Portal Submission Prepared (`<= 500` Words):** Ready in [GHCI27_SVARAGANIT_COMPETITION_STRATEGY.md](file:///C:/Users/hehe/.gemini/antigravity/scratch/ghci27-accessible-learning/GHCI27_SVARAGANIT_COMPETITION_STRATEGY.md) (`462 words` exact).
-- [ ] **No PDF Uploaded in Round 1:** Official rule explicitly rejects PDF uploads in Round 1 — paste plain text directly into the MyCareernet portal form.
-- [x] **Track 2 Four-Point Litmus Check Included:**
-  - [x] Specific learner group named (*Blind & low-vision Grades 8–10 and RPwD exam learners*).
-  - [x] Real structural barrier named (*Absence of an eyes-free multi-step math/DI derivation & zero-AI exam workspace*).
-  - [x] Real Indian-language courseware named (*NCERT Hindi, TN SCERT Tamil, IBPS/CUET DI*).
-  - [x] Measurable before/after comprehension & access metrics included (*`74.84%` compound syllable reduction, `0%` false-Tier-1 diagram swaps, `0%` answer leakage*).
+- [ ] Round 1 was submitted and the team is shortlisted. Only shortlisted teams can enter Round 2.
+- [ ] The team has 1 to 4 members, including at least one woman.
+- [ ] Every member is in this team only.
+- [ ] The Team Lead is available from 1 to 3 January. Only they can upload.
 
----
+## Close these gaps first
 
-## 3. Round 2 Prototype Submission Gate (`Jan 1–3, 2027` Window)
-- [x] **Working Source Code Repository (`svaraganit_v4/` upgraded to `v5.0`):**
-  - [x] Full-stack `FastAPI + SymPy + NumPy + SQLite3 + Offline-First Semantic PWA` implemented.
-  - [x] Zero hardcoded API keys, secrets, or learner PII in git history (`.gitignore` active).
-  - [x] All `18/18` automated `pytest` tests passing (`test_execution_report_v5.log`).
-  - [x] Reproducible 24-item trilingual benchmark & 5-way ablation artifact (`benchmark_results_v5.json`).
-  - [x] Open-source & model licenses documented (`SymPy` BSD, `FastAPI` MIT, `NumPy` BSD, `Pydantic` MIT, `Gemini 2.5 Flash` opt-in API).
-- [ ] **Presentation Deck (`PPT` / `.pptx`):**
-  - [ ] Covers all 6 mandatory Round 2 topics: (1) Solution overview & key features, (2) Tech stack & system architecture, (3) GenAI models & bounded responsibilities, (4) Data sources & 3-way concordance processing, (5) Security, privacy (`DPDP 2023`) & responsible AI (`IS 17802` ACR), and (6) Scalability & sustainable B2B unit economics.
-  - [ ] Explicitly labels `[INTERNALLY-TESTED]` metrics vs. `[ACTUAL-USER-STUDY]` status (zero fabricated claims).
-- [ ] **Prototype Demonstration Video (`.mp4`):**
-  - [ ] Duration strictly **`3–5 minutes`** (`4:15` scripted in `GHCI27_SVARAGANIT_DEMO_SCRIPT.md`).
-  - [ ] File format **`.mp4`** and file size strictly **`<= 100 MB`**.
-  - [ ] Clear voiceover + audible screen-reader / live-region captions demonstrating: NCERT Hindi circuit compilation, single-focus chunk exploration, given substitution, answer-blind `SymPy` misconception hint, non-voice 4-Tile step, IBPS DI table navigation, offline `Exam Slate` lock + HTML/Braille export, and `TIER_2` 10-second teacher ambiguity confirmation.
-- [ ] **Repository Accessibility Check:** GitHub repository link set to **Public** (or accessible to judges without login friction) with 3-command quickstart `README.md` verified on a clean machine.
+- [ ] **Run live Gemini.** GenAI must be a core part of the solution, and ours has only been tested with a stand-in.
+- [ ] **Use real course material in Hindi or Tamil.** The bundled problems are original. Check that you have the right to use any textbook content.
+- [ ] **Try NVDA and TalkBack**, ideally with blind learners and their consent.
+- [ ] **Get a before-and-after result** on access or comprehension from real use, even with a few people. Say how many.
+- [ ] Have fluent Hindi and Tamil speakers check the wording.
+
+## Code repository
+
+- [x] Working app, with 245 passing tests and a one-command start.
+- [x] No API keys found in the committed files.
+- [x] Pinned packages install in a clean environment on Windows.
+- [x] Pushed to <https://github.com/Vishant-1001/SvaraGanit>.
+- [ ] **Judges can open the link.** On 23 December it could not be opened without signing in. Make it public or give the judges access, then test it in a private browser window.
+- [ ] Before making it public, decide what should be visible. The judge Q&A, competitor notes and pricing plans are all in the repository, and in its history.
+- [ ] Tools, models and data are listed with their licences. This list does not exist yet.
+- [ ] The repository has a licence file, if you want others to reuse the code.
+
+## Presentation (PPT)
+
+- [ ] Solution overview and key features
+- [ ] Technology and architecture: use the [architecture document](SVARAGANIT_TECHNICAL_ARCHITECTURE_V5.md)
+- [ ] GenAI models and components, including what has and has not been tested live
+- [ ] Data sources and processing
+- [ ] Security, privacy and responsible AI: use the [security report](SVARAGANIT_SECURITY_REPORT.md)
+- [ ] Scalability and real-world use, with prices and margins marked as estimates
+- [ ] Every number matches the [benchmark results](SVARAGANIT_BENCHMARK_RESULTS.md)
+
+## Video
+
+- [ ] 3 to 5 minutes, MP4, 100 MB or less, with clear audio
+- [ ] Follows the [demo script](GHCI27_SVARAGANIT_DEMO_SCRIPT.md)
+- [ ] Shows nothing simulated as if it were live
+- [ ] Has captions
+
+## Final check
+
+- [ ] Read the "Do not say" list in the [judge Q&A](GHCI27_SVARAGANIT_JUDGE_QA.md).
+- [ ] Compare the presentation and video with what Round 1 promised. See the [competition strategy](GHCI27_SVARAGANIT_COMPETITION_STRATEGY.md).

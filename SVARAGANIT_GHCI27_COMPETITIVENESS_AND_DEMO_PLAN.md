@@ -1,3 +1,5 @@
+> **Historical document (v4.0). Do not use it for the submission.** Its scores, test counts, demo steps and "certified" wording do not describe the current app. Use the [competition strategy](GHCI27_SVARAGANIT_COMPETITION_STRATEGY.md), [demo script](GHCI27_SVARAGANIT_DEMO_SCRIPT.md), [judge Q&A](GHCI27_SVARAGANIT_JUDGE_QA.md) and [submission checklist](GHCI27_SVARAGANIT_SUBMISSION_CHECKLIST.md) instead. The original text follows unchanged.
+
 # SVARAGANIT v4.0 — PHASE FIFTEEN: GHCI 27 COMPETITIVENESS AUDIT & LIVE DEMO PLAN
 
 > **Deliverable:** `SVARAGANIT_GHCI27_COMPETITIVENESS_AND_DEMO_PLAN.md`  

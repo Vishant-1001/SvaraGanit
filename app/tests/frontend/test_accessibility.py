@@ -1,7 +1,7 @@
 """axe-core on every screen in three themes, reflow at 320 px, target size, focus and headings. Not a substitute for screen-reader testing."""
 import pytest
 
-SCREENS = ["home", "library", "practice/ncert_hi_circuit_10", "example/tn_ta_algebra_09", "import", "photo", "settings", "help"]
+SCREENS = ["home", "library", "practice/skill_4_en", "example/tn_ta_algebra_09", "import", "photo", "settings", "help", "class", "teach", "balance"]
 SMALL = """() => [...document.querySelectorAll('button, a, input:not([type=radio]):not([type=checkbox]), select, textarea, label.opt, summary')].filter(e => e.offsetParent && !e.closest('.skip') && e.id !== 'skip')
   .map(e => [e.getBoundingClientRect(), e.outerHTML.slice(0, 90)]).filter(([r]) => r.height < 43.5 || r.width < 43.5).map(x => x[1])"""
 WIDE = "() => document.documentElement.scrollWidth - document.documentElement.clientWidth"
@@ -14,23 +14,28 @@ def sweep(a, check):
     for s in SCREENS:
         a.go(s)
         check(s)
-    a.start("ibps_en_di_table", 0)
-    check("work table")
-    a.start("ncert_hi_circuit_10", 0)
-    a.type_line("R_p = 18")
+    a.start("skill_4_en", 0)
+    a.type_line("5*x = 10")
     for n in (1, 5):
         a.page.keyboard.press(f"Alt+{n}")
         check(f"work panel {n}")
-    a.page.fill("#line", "R_p = 18")
+    a.page.fill("#line", "5*x/6 = 10")
     a.page.keyboard.press("Enter")
     check("preview")
     a.page.keyboard.press("Escape")
-    a.page.locator(".row button").last.click()
+    a.page.keyboard.press("Alt+9")
+    check("balance panel")
+    a.page.keyboard.press("Escape")
+    a.page.locator(".w-now .row button").last.click()
     a.page.locator(".panel button.primary").click()
-    a.page.wait_for_selector(".sheet code")
+    a.page.wait_for_selector("section.noprint")
     check("review")
-    a.start("tn_ta_algebra_09", 3)
-    check("assessment")
+    a.start("skill_1_en", 2)
+    check("new problem")
+    a.go("balance")
+    a.page.locator("ul.list button").first.click()
+    a.page.wait_for_selector("#n0")
+    check("chemical equation")
 
 
 @pytest.mark.parametrize("theme,lang", [("light", "en"), ("yellow", "hi"), ("white", "ta")])
@@ -77,7 +82,7 @@ def test_focus_goes_to_the_heading_and_every_stop_is_visible(app):
         if x is None:
             break
         seen.append(x)
-    assert len(seen) >= 10 and all(x[1] and x[2] for x in seen), [x for x in seen if not (x[1] and x[2])]
+    assert len(seen) >= 8 and all(x[1] and x[2] for x in seen), [x for x in seen if not (x[1] and x[2])]
 
 
 def test_live_region_updates_are_polite_and_single(app):

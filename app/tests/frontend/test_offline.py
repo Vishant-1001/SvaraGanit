@@ -28,34 +28,36 @@ def test_full_journey_with_the_server_stopped(browser, own_server):
     a.page.wait_for_selector("html[data-ready=yes]")
     a.page.wait_for_selector("text=Working offline")
     a.go("library")
-    assert a.page.locator("ul.list li").count() == 10
-    a.start("ncert_hi_circuit_10", 0)
-    a.type_line("1/R_p = 1/6 + 1/12")
-    a.type_line("R_p = 18")
+    assert a.page.locator("ul.list li").count() == 18
+    a.start("skill_4_en", 0)
+    a.type_line("3*x + 2*x = 10")  # a common slip: the right side was not multiplied
     assert "Does not follow" in a.chips()[-1]
-    a.type_line("R_p = 4")
+    a.type_line("3*x + 2*x = 60")
+    a.type_line("x = 12")
     assert "Solved" in a.said()
     a.page.reload()
     a.page.wait_for_selector(".tiles")
     assert a.page.locator(".ledger li").count() == 4
     work = a.page.url
+    a.go("photo")
+    assert "needs the internet" in a.page.locator(".note").inner_text()
     a.go("import")
-    assert "need the server" in a.page.locator(".note").inner_text()
-    a.page.fill("#iprose", "Solve 5x + 1 = 16")
-    a.page.fill("#ifirst", "5*x + 1 = 16")
+    a.page.fill("#iprose", "Solve x + y = 3")
     a.page.locator("form button.primary").first.click()
-    a.page.wait_for_selector("ul.list button")
+    assert "more than one unknown" in a.page.locator("p.error:visible").inner_text()
+    a.page.fill("#iprose", "If 5x + 1 = 16, find x.")
+    a.page.locator("form button.primary").first.click()
+    a.page.get_by_role("button", name="Save and open").click()
     a.page.locator("ul.list button").nth(0).click()
     a.page.wait_for_selector(".tiles")
     a.type_line("5*x = 15")
-    a.start("tn_ta_algebra_09", 3)
-    a.type_line("x = 7")
+    a.start("skill_1_en", 2)
+    a.type_line("y = 16")
     a.page.get_by_role("button", name="Finish").click()
     a.page.keyboard.press("Enter")
-    a.page.wait_for_selector("text=This record is intact")
     with a.page.expect_download() as d:
-        a.page.get_by_role("button", name="Maths in Nemeth").click()
-    assert open(d.value.path(), "rb").read().strip()
+        a.page.get_by_role("button", name="Page for a teacher").click()
+    assert "<math" in open(d.value.path(), encoding="utf-8").read()
 
     own_server.start()  # back online: everything written offline is verified and stored
     a.page.evaluate("() => window.dispatchEvent(new Event('online'))")

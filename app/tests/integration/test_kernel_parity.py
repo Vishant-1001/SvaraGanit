@@ -11,14 +11,13 @@ from pathlib import Path
 import pytest
 
 from svaraganit import ast_engine as A
-from svaraganit.braille import ast_to_nemeth_unicode_preview, text_to_bharati_braille_unicode, to_brf
 from svaraganit.curriculum_packs import build_bundled_curriculum_packs, public_pack
+from svaraganit.extractors import extract_equations
 from svaraganit.lexicon import estimate_syllables, number_to_words
 from svaraganit.models import ASTIntent, LocaleCode, WorkspaceMode
 from svaraganit.session import DerivationSession
 from svaraganit.speech import OutOfSymbolTableError, normalize_vernacular_math_utterance
-from svaraganit.tables import TableError, table_operation, verbalize_table_cell
-from svaraganit.verification import as_values, next_step_code, verify_step
+from svaraganit.verification import as_values, next_step_code, scope_issue, verify_step
 
 pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="node is needed to run the browser kernel outside a browser")
 RUNNER = Path(__file__).parents[1] / "js" / "run_kernel.mjs"
@@ -37,7 +36,7 @@ def compare(jobs: list, py) -> None:
     for job, got in zip(jobs, js(jobs)):
         try:
             want = {"ok": json.loads(json.dumps(py(*job)))}
-        except (A.UnsafeExpressionError, OutOfSymbolTableError, TableError) as exc:
+        except (A.UnsafeExpressionError, OutOfSymbolTableError) as exc:
             want = {"err": exc.code}
         if got != want:
             bad.append((job, "js", got, "py", want))
@@ -60,12 +59,11 @@ def corpus(n: int, seed: int) -> list:
 BAD = ["", "x +", "(x", "x)", "2 3", "q = 1", "x = ", "= 3", "x^99", "x^y", "1/0 = x", "x; y", "x == 2", "9999999999999", "xy = 2", "2x = 4", "x×3÷2−1 = ४", "x² = 9", "((((((((((((((((((((((((((x))))))))))))))))))))))))))"]
 
 
-def test_parser_tree_speech_mathml_braille() -> None:
+def test_parser_tree_speech_mathml() -> None:
     ex = corpus(150, 1) + BAD
     fns = {"parse": lambda t, s: A.sanitize_math_expression(t, s), "tree": lambda t, s: A.parse_equation_to_ast(t, s).model_dump(), "mathml": lambda t, s: A.ast_to_mathml(A.parse_equation_to_ast(t, s)),
-           "nemeth": lambda t, s: ast_to_nemeth_unicode_preview(A.parse_equation_to_ast(t, s)),
            "speak": lambda t, s, loc, f: A.verbalize_ast(A.parse_equation_to_ast(t, s), LocaleCode(loc), f)}
-    jobs = [(f, [t, S]) for t in ex for f in ("parse", "tree", "mathml", "nemeth")] + [("speak", [t, S, loc, f]) for t in ex[:60] for loc in ("hi", "ta", "en") for f in (True, False)]
+    jobs = [(f, [t, S]) for t in ex for f in ("parse", "tree", "mathml")] + [("speak", [t, S, loc, f]) for t in ex[:60] for loc in ("hi", "ta", "en") for f in (True, False)]
     compare(jobs, lambda f, a: fns[f](*a))
 
 
@@ -147,24 +145,21 @@ def test_number_words_0_to_9999() -> None:
     assert [o["ok"] for o in out[3:]] == [-1, -1, -1]
 
 
-def test_sha_braille_and_tables() -> None:
+def test_sha() -> None:
     import hashlib
 
     texts = ["", "abc", "हिन्दी தமிழ் " * 30, "a" * 55, "a" * 56, "a" * 64, "स्वरगणित 10", "कई", "கணக்கு 12.5 4a R1", "Class 10: 3/4 (x)"]
     compare([("sha", [t]) for t in texts], lambda f, a: hashlib.sha256(a[0].encode()).hexdigest())
-    compare([("bharati", [t]) for t in texts], lambda f, a: text_to_bharati_braille_unicode(a[0]))
-    compare([("brf", [text_to_bharati_braille_unicode(t)]) for t in texts], lambda f, a: to_brf(a[0]))
-    for p in build_bundled_curriculum_packs():
-        t = p.data_table
-        if t:
-            td = t.model_dump(mode="json")
-            compare([("cell", [td, r, c, loc]) for r in range(3) for c in range(4) for loc in ("hi", "ta", "en")], lambda f, a: verbalize_table_cell(t, a[1], a[2], LocaleCode(a[3])))
 
-            def op(f, a):
-                x = table_operation(t, a[1], a[2])
-                return [x["setup"], x.get("relation")]
 
-            compare([("tableop", [td, o, refs]) for o in ("sum", "average", "difference", "ratio", "percent_of", "percent_change", "compare") for refs in ([[0, 0], [1, 1]], [[2, 3], [0, 0]], [[1, 0], [0, 2]])], op)
+TEXTS = ["Solve: 2x + 6 = 18", "If 3x − 5 = 16, find x.", "Solve x + y = 10 and x - y = 4", "हल करें: 3x + 7 = 28", "(3x + 5)/2 = 10 को हल करें", "Find sin 30", "V = 12 V and 2*x = 4. Is it so?", "In a box, n/2 = 7", "x² = 9", "தீர்க்கவும்: 4y - 1 = 19", "", "a = b = c"]
+
+
+def test_finding_equations_and_scope() -> None:
+    compare([("find", [t]) for t in TEXTS], lambda f, a: extract_equations(a[0]))
+    r, eqs = random.Random(5), ["2*x + 6 = 18", "x + y = 10", "x^2 = 9", "x = x", "1/x = 2", "x/(x - 1) = 1/(x - 1)", "(x + 2)^2 = x^2 + 16", "3 = 3", "V = I*R", "x^3 = x^3 + x - 2"]
+    eqs += [f"{rand_expr(r, 2, ('x',))} = {rand_expr(r, 2, ('x',))}" for _ in range(150)]
+    compare([("scope", [[e], g]) for e in eqs for g in ({}, {"I": 2.0, "R": 3.0})], lambda f, a: scope_issue([A.parse_equation_to_ast(e) for e in a[0]], as_values(a[1])))
 
 
 def test_ledger_hashes_match() -> None:
@@ -181,3 +176,31 @@ def test_ledger_hashes_match() -> None:
             s.commit_step(p.initial_expression, committed_at=times[3])
             assert got == [[x.kind, x.raw_expression, x.sha256_chain_hash, x.is_mathematically_valid, x.committed_at] for x in s.steps]
             assert s.verify_exam_audit_chain()
+
+
+def test_chemistry_agrees():
+    from svaraganit.chemistry import ChemistryError, Reaction
+
+    texts = ["H2 + O2 = H2O", "Fe + O2 -> Fe2O3", "Al(OH)3 + H2SO4 → Al2(SO4)3 + H2O", "KMnO4 + HCl -> KCl + MnCl2 + H2O + Cl2", "C₃H₈ + 5O₂ ⇌ 3CO₂ + 4H₂O", "CaCO3(s) -> CaO(s) + CO2(g)", "H2 + O2", "H2 + -> H2O",
+             "Hx + O2 -> H2O", "h2 -> H2", "H2 -> O2", "Ca(OH -> CaO", "()2 -> H", "H0 -> H2", "H2O2 + H2 + O2 -> H2O", "Ca((OH)2)2 -> CaO", "", "2 -> 2", "H1000 -> H2", "NaCl -> Na + Cl2", "H + H -> H2"]
+    r = random.Random(5)
+    parts = ["H2", "O2", "H2O", "CO2", "C2H6", "Na", "NaOH", "Cl2", "HCl", "Mg(OH)2", "MgCl2", "N2", "NH3"]
+    texts += [" + ".join(r.sample(parts, r.randint(1, 3))) + " -> " + " + ".join(r.sample(parts, r.randint(1, 3))) for _ in range(400)]
+
+    def py(t):
+        x = Reaction(t)
+        return [x.text(), x.answer, x.elements, [[e, *v] for e, v in x.totals(x.answer).items()], x.state(x.answer), x.state([n if n * 2 > 99 else n * 2 for n in x.answer]), x.state([1] * len(x.species))]
+
+    for t, got in zip(texts, js([("react", [t]) for t in texts])):
+        try:
+            want = {"ok": py(t)}
+        except ChemistryError as e:
+            want = {"err": e.code}
+        assert got == want, t
+
+
+def test_typing_slips_and_solutions():
+    ok = lambda *a: js([("slip", [*a, ["x"]])])[0]["ok"]  # noqa: E731
+    assert ok("2*x + 3 = 11", "2*x = 9") and ok("x = 12", "x = 21") and ok("x = 11", "x = 1") and ok("2*x + 3 = 11", "2*x - 3 = 11")
+    assert not ok("2*x + 3 = 11", "2*x = 14") and not ok("2*x + 3 = 11", "x = 9")
+    assert [x["ok"] for x in js([("solution", [t]) for t in ("2x + 3 = 11", "12/x = 3", "(x + 3)/4 = 5/2", "x = x", "x^2 = 4", "x + y = 2")])] == [["x", "4"], ["x", "4"], ["x", "7"], None, None, None]

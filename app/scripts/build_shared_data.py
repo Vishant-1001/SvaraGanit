@@ -11,6 +11,7 @@ import unicodedata
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parent.parent / "svaraganit" / "static" / "data"
+LAB = OUT.parents[1] / "lab_data"  # used by the server only, so it is not part of the app download
 
 
 def nfc(s: str) -> str:
@@ -262,6 +263,16 @@ HINTS = {
         "en": ["There is a factor outside a bracket.", "Either divide both sides by that factor, or expand the bracket fully."],
         "hi": ["कोष्ठक के बाहर कोई गुणक है।", "या तो दोनों पक्षों को उस गुणक से भाग दीजिए, या कोष्ठक पूरा खोलिए।"],
         "ta": ["அடைப்புக்குறிக்கு வெளியே ஒரு காரணி உள்ளது.", "இரு பக்கத்தையும் அந்தக் காரணியால் வகுக்கவும், அல்லது அடைப்புக்குறியை முழுவதும் விரிக்கவும்."]},
+    "NEXT_GATHER_UNKNOWN": {
+        "en": ["The unknown is on both sides.", "Subtract a term with the unknown from both sides, so that it disappears from its side."],
+        "hi": ["अज्ञात दोनों ओर है।", "अज्ञात वाला कोई पद दोनों पक्षों से घटाएँ, ताकि वह अपनी ओर से हट जाए।"],
+        "ta": ["தெரியாதது இரு பக்கங்களிலும் உள்ளது.", "தெரியாதது உள்ள உறுப்பை இரு பக்கங்களிலிருந்தும் கழிக்கவும்; அது அதன் பக்கத்திலிருந்து நீங்கும்."],
+    },
+    "NEXT_COMBINE_UNKNOWN": {
+        "en": ["The unknown is in several terms on the same side.", "Combine those terms. If they are fractions, first multiply every term by a common denominator."],
+        "hi": ["अज्ञात इसी ओर के कई पदों में है।", "उन पदों को मिलाएँ। अगर वे भिन्न हैं, तो पहले हर पद को समान हर से गुणा करें।"],
+        "ta": ["அந்தப் பக்கத்தின் பல உறுப்புகளில் தெரியாதது உள்ளது.", "அந்த உறுப்புகளைச் சேர்க்கவும். அவை பின்னங்கள் என்றால், முதலில் ஒவ்வோர் உறுப்பையும் பொதுப் பகுதியால் பெருக்கவும்."],
+    },
     "NEXT_REMOVE_TERM": {
         "en": ["Another term shares a side with the unknown.", "Undo that extra term by using the opposite operation on both sides."],
         "hi": ["अज्ञात राशि के साथ कोई और पद है।", "उस अतिरिक्त पद को हटाने के लिए दोनों पक्षों पर विपरीत संक्रिया कीजिए।"],
@@ -370,14 +381,16 @@ def build_packs() -> None:
     import sys
 
     sys.path.insert(0, str(OUT.parents[2]))
-    from svaraganit.curriculum_packs import build_bundled_curriculum_packs, public_pack
+    from svaraganit.curriculum_packs import public_pack
+    from svaraganit.problems import product_problems
 
-    packs = [public_pack(p) for p in build_bundled_curriculum_packs()]
+    packs = [public_pack(p) for p in product_problems()]
     (OUT / "packs.json").write_text(json.dumps(packs, ensure_ascii=False, separators=(",", ":"), sort_keys=True), encoding="utf-8", newline="\n")
 
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
+    LAB.mkdir(exist_ok=True)
     assert len(BRF) == 64
     lexicon = {
         "version": "5.1.0",
@@ -393,7 +406,7 @@ def main() -> None:
         "table": TABLE,
     }
     for name, data in (("lexicon", lexicon), ("braille", build_braille())):
-        (OUT / f"{name}.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":"), sort_keys=True), encoding="utf-8", newline="\n")
+        ((LAB if name == "braille" else OUT) / f"{name}.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":"), sort_keys=True), encoding="utf-8", newline="\n")
     build_locales()
     build_packs()
     print("numbers:", len(lexicon["numbers"]["words"]), "bytes:", sum(p.stat().st_size for p in OUT.glob("*.json")))

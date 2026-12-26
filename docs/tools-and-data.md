@@ -4,21 +4,20 @@
 
 | Data | Source |
 |---|---|
-| 10 bundled problems, with worked examples and transfer tasks | Written for this project. **Not** taken from NCERT, SCERT or exam papers, although some file names contain those words |
-| 24 benchmark items and 8 hint probes | Written for this project |
+| 18 practice problems, with worked examples and new problems to try alone | Written for this project. **Not** taken from NCERT, SCERT or exam papers, although some problem codes contain those words |
+| 24 benchmark items (8 of them for removed features) and 8 hint probes | Written for this project |
 | Hindi, Tamil and English wording | Written for this project. Not reviewed by professional translators |
-| Braille rules | Based on published Nemeth and Bharati codes, compared with liblouis and Speech Rule Engine |
 | Learner's own problems | Added by the learner. Learners must have the right to use what they add |
 
 No model was trained, and no learner data was collected.
 
 ## How a problem is processed
 
-1. The learner gives text, a table, a figure, a web page or a `.svara` file.
-2. Fixed rules find equations, known values and table headings. A figure is traced into a graph.
-3. If the learner asked for AI help, Gemini proposes and the rules check it.
-4. Text and figure are compared. The result is clear, uncertain or refused.
-5. The problem is stored on the learner's device. Saving sessions to the server is a separate choice.
+1. The learner types a question or photographs one.
+2. A photo is checked on the device, then Gemini reads it two or three times. The learner settles any difference.
+3. Fixed rules find the equation. If the question is only in words, the learner can ask AI to propose one.
+4. The app checks that the equation has one unknown and one answer. If not, it refuses and says why.
+5. The problem is stored on the learner's device. Saving work to the server is a separate choice.
 
 ## Model
 
@@ -34,7 +33,7 @@ Licences are as declared by each installed package.
 |---|---|
 | FastAPI, Pydantic, pydantic_core, AnyIO, h11, annotated-doc, annotated-types, typing-inspection | MIT |
 | Uvicorn, Starlette, Click, idna, colorama, SymPy, mpmath | BSD |
-| NumPy | BSD-3-Clause, with parts under 0BSD, MIT, Zlib and CC0 |
+| NumPy (removed figure features only) | BSD-3-Clause, with parts under 0BSD, MIT, Zlib and CC0 |
 | Pillow | MIT-CMU |
 | OpenTelemetry API | Apache-2.0 |
 | typing_extensions | PSF-2.0 |

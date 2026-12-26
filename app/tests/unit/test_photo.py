@@ -92,3 +92,11 @@ def test_scoring_separates_silent_errors_from_ones_the_learner_is_asked_about(on
     sys.path.insert(0, str(Path(__file__).parents[2] / "scripts"))
     from photobench import outcome
     assert outcome("Solve 2x + 6 = 18", combine(q(one), q(two), "en").questions) == want
+
+
+@pytest.mark.parametrize("third,votes", [("Solve 2x + 6 = 18", [2, 1]), ("Solve 2x + 8 = 18", [1, 2]), ("Solve 2x + 5 = 18", [])])
+def test_a_third_reading_adds_evidence_but_never_removes_the_question(third, votes):
+    from svaraganit.photo import add_votes
+    r = add_votes(combine(q("Solve 2x + 6 = 18"), q("Solve 2x + 8 = 18"), "en"), q(third)).questions[0]
+    spot = next(s for s in r.segments if s.options)
+    assert spot.votes == votes and spot.options == ["6", "8"] and r.status == "doubts"

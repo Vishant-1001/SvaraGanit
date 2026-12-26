@@ -1,9 +1,9 @@
-/* SvaraGanit offline kernel. Mirrors ast_engine, speech, verification, session, tables and braille in Python.
+/* SvaraGanit offline kernel. Mirrors ast_engine, speech, verification and session in Python.
    tests/integration/test_kernel_parity.py runs both on the same inputs. Exact BigInt arithmetic, no eval. */
 
-let LEX = null, BR = null;
-export function init(lexicon, braille) {
-  LEX = lexicon; BR = braille;
+let LEX = null;
+export function init(lexicon) {
+  LEX = lexicon;
   buildSpeechIndex();
 }
 export const lexicon = () => LEX;
@@ -459,19 +459,15 @@ export function stepDiff(prev, next, lang = 'hi', max = 16) {
   const v = LEX.vocab[lang], syl = s => estimateSyllables(s, lang);
   if (unparse(prev) === unparse(next)) return [v.step_recorded, syl(v.step_recorded)];
   const [target, path] = lowestChanged(prev, next);
-  const phrase = (t, p, fold) => {
-    const where = p.map(x => x.startsWith('term') ? `${v.term} ${x.split(' ')[1]}` : v[x]).join(', '), body = verbalize(t, lang, fold);
+  const phrase = (t, p) => {
+    const where = p.map(x => x.startsWith('term') ? `${v.term} ${x.split(' ')[1]}` : v[x]).join(', '), body = verbalize(t, lang, false);
     return where ? `${where} ${v.changed_to}: ${body}` : body;
   };
-  const opts = [phrase(target, path, false)];
-  if (path.length > 1) opts.push(phrase(next.children[path[0] === 'left' ? 0 : 1], path.slice(0, 1), false));
+  const opts = [phrase(target, path)];
+  if (path.length > 1) opts.push(phrase(next.children[path[0] === 'left' ? 0 : 1], path.slice(0, 1)));
   opts.push(verbalize(next, lang, false));
   let best = opts.reduce((a, b) => syl(b) < syl(a) ? b : a);
   if (syl(best) > max) best = [best, ...shortDescriptions(prev, next, lang)].reduce((a, b) => syl(b) < syl(a) ? b : a);
-  if (syl(best) > max) {
-    const f = target.chunk_label && !path.length ? verbalize(target, lang, true) : phrase(target, path, true);
-    if (syl(f) < syl(best)) best = f;
-  }
   return [best, syl(best)];
 }
 
@@ -577,6 +573,24 @@ export function equivalent(a, b, values = {}) {
   if (a.kind !== 'eq' || b.kind !== 'eq') return false;
   return proportional(numerator(substitute(a, values)), numerator(substitute(b, values)));
 }
+/* Equations written inside ordinary text, longest first. Same rule as extractors.extract_equations. */
+export function equationsIn(text) {
+  const out = [], bare = cleanText(text).replace(/\b(?!angle_)(?:[A-Za-z]{3,}|[a-z]{2}|If|In|So|Is|An|At|By|To|Or|On|Of|We)\b/g, '\n');
+  for (const raw of bare.split(/[^A-Za-z0-9_.()[\]+\-−×*/÷^²³= ]|\.(?=\s|$)/)) {
+    const p = raw.split(/\s+/).filter(Boolean).join(' ');
+    if (p.split('=').length !== 2 || p.split('=').some(x => !x.trim()) || !/[A-Za-z]/.test(p) || /^[A-Za-z_]\w* ?= ?-?[0-9.]+ ?[A-Za-z]?$/.test(p)) continue;
+    if (!out.includes(p)) out.push(p);
+  }
+  return out.sort((a, b) => b.length - a.length);
+}
+/* Why these equations cannot be finished here, or null. Same rule as verification.scope_issue. */
+export function scopeIssue(eqs, values = {}) {
+  const unknown = [...new Set(eqs.flatMap(e => symbolsIn(e)).filter(s => !Object.hasOwn(values, s)))];
+  if (unknown.length > 1) return 'TWO_UNKNOWNS';
+  if (!unknown.length) return 'NO_SINGLE_ANSWER';
+  const degree = Math.max(0, ...[...numerator(substitute(eqs[0], values)).keys()].map(k => mono(k).get(unknown[0]) || 0));
+  return degree === 1 ? null : degree > 1 ? 'NOT_LINEAR' : 'NO_SINGLE_ANSWER';
+}
 const reciprocalOf = s => { if (s.kind !== 'div') return null; const v = constValue(s.children[0]); return v && v.eq(ONE) ? s.children[1] : null; };
 const swap = (n, old, neu) => n === old ? neu : N(n.kind, n.value, ...n.children.map(c => swap(c, old, neu)));
 const walk = n => [n, ...n.children.flatMap(walk)];
@@ -650,6 +664,23 @@ export function verifyStep(prev, next, values = {}, relations = []) {
   if (prev.kind !== 'eq') return { valid: false, code: 'GENERAL_NON_EQUIVALENT_STEP', basis: '' };
   return { valid: false, code: diagnose(prev, next, values), basis: '' };
 }
+/* The unknown and its value, for weighing the two sides. Null unless there is exactly one answer. */
+export function solution(eq, values = {}) {
+  const p = numerator(substitute(eq, values)), v = pVars(p), a = v.length === 1 && p.get(`${v[0]}:1`);
+  return a && [...p.keys()].every(k => k === '' || k === `${v[0]}:1`) ? [v[0], (p.get('') || ZERO).neg().div(a)] : null;
+}
+/* Does a line that is wrong become right with one key changed: a neighbouring digit, two digits swapped, a digit pressed twice or missed, or plus for minus? */
+export function slip(ref, text, allowed, values = {}, relations = []) {
+  const c = [...text], tries = new Set();
+  c.forEach((x, i) => {
+    const put = (...y) => tries.add([...c.slice(0, i), ...y, ...c.slice(i + 1)].join(''));
+    if (/\d/.test(x)) {
+      if (x > '0') put(String(x - 1)); if (x < '9') put(String(+x + 1)); put(x, x);
+      if (x === c[i + 1]) put(); if (/\d/.test(c[i + 1] || '') && x !== c[i + 1]) tries.add([...c.slice(0, i), c[i + 1], x, ...c.slice(i + 2)].join(''));
+    } else if (x === '+') put('-'); else if (x === '-') put('+');
+  });
+  return [...tries].some(y => { try { const n = parse(y, allowed); return n.kind === 'eq' && verifyStep(ref, n, values, relations).valid; } catch { return false; } });
+}
 export function solvedValue(eq) {
   if (eq.kind !== 'eq') return null;
   for (const [s, v] of [[0, 1], [1, 0]]) {
@@ -667,6 +698,9 @@ export function nextStepCode(eq, values = {}) {
   const holder = eq.children.find(s => symbolsIn(s).some(x => unk.includes(x)));
   if (!holder) return 'NEXT_GENERAL';
   if (holder.kind === 'div' && symbolsIn(holder.children[1]).some(x => unk.includes(x))) return 'NEXT_INVERT';
+  const has = x => symbolsIn(x).some(y => unk.includes(y));
+  if (eq.children.every(has)) return 'NEXT_GATHER_UNKNOWN';
+  if (holder.kind === 'add' && holder.children.filter(has).length > 1) return 'NEXT_COMBINE_UNKNOWN';
   if (holder.kind === 'add') return 'NEXT_REMOVE_TERM';
   if (walk(holder).some(n => n.kind === 'mul' && n.children.some(c => c.kind === 'add'))) return 'NEXT_EXPAND_BRACKET';
   return holder.kind === 'mul' || holder.kind === 'div' ? 'NEXT_DIVIDE_COEFFICIENT' : 'NEXT_GENERAL';
@@ -906,80 +940,4 @@ export class Session {
   }
   toJSON() { return { pack: this.pack, mode: this.mode, stage: this.stage, session_id: this.session_id, status: this.status, steps: this.steps, passes: this.passes }; }
   static from(o) { const s = new Session(o); s.passes = o.passes || 0; return s; }
-}
-
-/* ---------------------------------------------------------------- tables */
-export const cellAt = (t, r, c) => t.cells.find(x => x.row_idx === r && x.col_idx === c);
-export function cellSpeech(table, r, c, lang) {
-  const t = LEX.table[lang], x = cellAt(table, r, c);
-  if (x.missing) return `${t.row} ${x.row_header}, ${t.col} ${x.col_header}: ${t.missing}`;
-  let v = x.raw_value;
-  if (x.unit && x.unit !== '%' && !v.toLowerCase().includes(x.unit.split(' ').at(-1).toLowerCase())) v += ` ${x.unit}`;
-  return `${t.row} ${x.row_header}, ${t.col} ${x.col_header}: ${t.value} ${v}`;
-}
-export function tableOperation(table, op, refs, sym = 'P') {
-  const two = !['sum', 'average'].includes(op), cells = refs.map(([r, c]) => cellAt(table, r, c));
-  if (!refs.length || (two && refs.length !== 2) || cells.some(c => !c)) throw new MathError('Choose the cells first.', 'NEEDS_CELLS');
-  if (cells.some(c => c.numeric_value === null || c.numeric_value === undefined)) throw new MathError('A chosen cell has no numeric value.', 'MISSING_VALUES');
-  if (new Set(cells.map(c => c.unit)).size > 1) throw new MathError('The chosen cells have different units.', 'AMBIGUOUS_UNITS');
-  const v = cells.map(c => Frac.of(c.numeric_value)), s = v.map(x => x.n < 0n ? `(${formatNumber(x, true)})` : formatNumber(x, true)), [a, b] = [s[0], s.at(-1)];
-  if ((['ratio', 'percent_of'].includes(op) && v[1].zero) || (op === 'percent_change' && v[0].zero)) throw new MathError('The base value is zero, so this is not defined.', 'DIVIDE_BY_ZERO');
-  if (op === 'compare') { const k = v[0].cmp(v[1]); return { op, relation: k ? k > 0 ? 'greater' : 'less' : 'equal', cells, setup: null }; }
-  const rhs = { sum: s.join(' + '), average: `(${s.join(' + ')})/${s.length}`, difference: `${a} - ${b}`, ratio: `${a}/${b}`, percent_of: `(${a}/${b})*100`, percent_change: `((${b} - ${a})/${a})*100` }[op];
-  return { op, cells, setup: `${sym} = ${rhs}` };
-}
-
-/* ---------------------------------------------------------------- Braille */
-const isCons = c => (c >= '\u0915' && c <= '\u0939') || (c >= '\u0b95' && c <= '\u0bb9'), isVow = c => (c >= '\u0905' && c <= '\u0914') || (c >= '\u0b85' && c <= '\u0b94');
-export function bharati(text) {
-  const s = cleanText(text), out = []; let i = 0, number = false, inh = false;
-  while (i < s.length) {
-    const ch = s[i];
-    if (/[0-9]/.test(ch)) { out.push((number ? '' : BR.number_sign) + BR.digits[+ch]); number = true; inh = false; i++; continue; }
-    if (number && '.,'.includes(ch) && /[0-9]/.test(s[i + 1] || '')) { out.push(ch === '.' ? '⠲' : '⠂'); i++; continue; }
-    if (number && /[a-j]/i.test(ch)) out.push(BR.letter_sign);
-    number = false;
-    if (/\s/.test(ch)) { out.push(ch === '\n' ? '\n' : '⠀'); inh = false; i++; continue; }
-    const cj = Object.keys(BR.conjuncts).find(k => s.startsWith(k, i));
-    if (cj || isCons(ch)) {
-      let cell = cj ? BR.conjuncts[cj] : BR.bharati[ch] || '⠿'; i += cj ? cj.length : 1;
-      if (s[i] === '\u093c') { cell = BR.nukta[ch] || cell; i++; }
-      if (BR.virama.includes(s[i])) { cell = '⠈' + cell; i++; inh = false; } else inh = true;
-      out.push(cell); continue;
-    }
-    if (inh && isVow(ch)) out.push(BR.bharati['अ']);
-    inh = false;
-    out.push(/[a-z]/i.test(ch) ? (/[A-Z]/.test(ch) ? BR.capital : '') + BR.latin[ch.toLowerCase().charCodeAt(0) - 97] : BR.bharati[ch] || '⠿'); i++;
-  }
-  return out.join('');
-}
-export function nemeth(node) {
-  const B = BR.nemeth; let s = '', level = false;
-  const put = c => { if (level && c[0] !== '⠀') s += B.base; level = false; s += c; };
-  const numb = t => { const st = !s || s.at(-1) === '⠀' || (s.at(-1) === B.minus && (s.length === 1 || s.at(-2) === '⠀')); put((st ? BR.number_sign : '') + [...t].map(c => c === '.' ? B.decimal : BR.nemeth_digits[+c]).join('')); };
-  const lets = t => put([...t].map(c => /\d/.test(c) ? BR.nemeth_digits[+c] : (/[A-Z]/.test(c) ? BR.capital : '') + BR.latin[c.toLowerCase().charCodeAt(0) - 97]).join(''));
-  const fd = n => Math.max(0, ...n.children.map(fd)) + (n.kind === 'div' ? 1 : 0), grp = (n, y) => { if (y) put(B.open); go(n); if (y) put(B.close); };
-  function go(n) {
-    const c = n.children;
-    switch (n.kind) {
-      case 'num': numb(n.value); break;
-      case 'sym': { const [b, ...r] = n.value.split('_'), sub = r.join('_'); if (b === 'angle' && sub) { put('⠫⠪⠀'); lets(sub); } else { lets(b); if (/^\d+$/.test(sub)) put([...sub].map(d => BR.nemeth_digits[+d]).join('')); else if (sub) { put(B.sub); lets(sub); level = true; } } break; }
-      case 'neg': put(B.minus); grp(c[0], needsGroup('neg', c[0], 0)); break;
-      case 'pow': grp(c[0], needsGroup('pow', c[0], 0)); put(B.sup); go(c[1]); level = true; break;
-      case 'div': { const p = B.complex.repeat(fd(n) - 1); put(p + B.frac_open); go(c[0]); put(p + B.frac_over); go(c[1]); put(p + B.frac_close); break; }
-      case 'mul': c.forEach((x, i) => { if (i) put(B.dot); grp(x, needsGroup('mul', x, i) && x.kind !== 'div'); }); break;
-      case 'add': grp(c[0], c[0].kind === 'add'); c.slice(1).forEach((x, i) => { if (x.kind === 'neg' && x.value !== 'paren') { put(B.minus); grp(x.children[0], needsGroup('neg', x.children[0], 0)); } else { put(B.plus); grp(x, needsGroup('add', x, i + 1)); } }); break;
-      case 'eq': go(c[0]); put('⠀' + B.equals + '⠀'); go(c[1]);
-    }
-  }
-  go(node); return s;
-}
-export function toBrf(u, width = 40, page = 25) {
-  const lines = [];
-  for (const raw of u.split('\n')) {
-    let l = [...raw].map(c => { const k = c.codePointAt(0) - 0x2800; return k >= 0 && k < 64 ? BR.brf[k] : ' '; }).join('');
-    while (l.length > width) { let cut = l.lastIndexOf(' ', width); if (cut <= 0) cut = width; lines.push(l.slice(0, cut).trimEnd()); l = '  ' + l.slice(cut).trimStart(); }
-    lines.push(l.trimEnd());
-  }
-  return lines.map((x, i) => (i && i % page === 0 ? '\f' : '') + x).join('\r\n') + '\r\n';
 }

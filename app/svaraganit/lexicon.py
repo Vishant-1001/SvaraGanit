@@ -11,7 +11,7 @@ from pathlib import Path
 
 DATA_DIR = Path(__file__).resolve().parent / "static" / "data"
 LEX: dict = json.loads((DATA_DIR / "lexicon.json").read_text(encoding="utf-8"))
-BRAILLE: dict = json.loads((DATA_DIR / "braille.json").read_text(encoding="utf-8"))
+BRAILLE: dict = json.loads((DATA_DIR.parents[1] / "lab_data" / "braille.json").read_text(encoding="utf-8"))
 VOCAB: dict = LEX["vocab"]
 SCRIPT_DIGITS = str.maketrans("०१२३४५६७८९௦௧௨௩௪௫௬௭௮௯", "01234567890123456789")
 

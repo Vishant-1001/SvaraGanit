@@ -21,6 +21,7 @@ from .extractors import extract_equations, extract_prose_givens
 from .genai_gateway import LIVE, OFFLINE, GenAIError, GenAIGateway
 from .models import DomainKind, LocaleCode, MSEGScene, SvaraPack, VerificationTier
 from .tables import compile_data_table
+from .verification import as_values, scope_issue
 
 
 class CompileError(ValueError):
@@ -276,6 +277,11 @@ def compile_import(req: ImportRequest, genai: GenAIGateway) -> CompileResult:
         raise CompileError(str(exc), exc.code) from exc
     if ast.kind != "eq":
         raise CompileError("The first line needs an equals sign.", "NEEDS_EQUATION")
+    if domain == "algebra" and not (scene or table):
+        written = [ast] if req.first_line else [ast, *(parse_equation_to_ast(x) for x in good)]
+        why = scope_issue(written, as_values(givens.symbols))
+        if why:
+            raise CompileError("SvaraGanit works on one equation with one unknown and one answer.", why)
     allowed = list(dict.fromkeys([*symbols_in(ast), *symbols, *(s for r in relations for s in symbols_in(parse_equation_to_ast(r)))]))
     known = {s: v for s, v in givens.symbols.items() if s in allowed}
     pack = SvaraPack(pack_id=pid, title=title, problem_statement=text, domain=domain, locale=req.locale, allowed_symbols=allowed, prose_givens=known, initial_expression=unparse(ast), initial_ast=ast,

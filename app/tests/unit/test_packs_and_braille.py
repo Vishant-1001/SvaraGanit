@@ -6,6 +6,7 @@ import pytest
 from svaraganit.ast_engine import parse_equation_to_ast as P
 from svaraganit.braille import ast_to_nemeth_unicode_preview as nemeth, text_to_bharati_braille_unicode as bharati, to_brf
 from svaraganit.curriculum_packs import build_bundled_curriculum_packs, public_pack
+from svaraganit.problems import product_problems
 from svaraganit.exports import deserialize_pack_gzip, serialize_pack_gzip
 from svaraganit.verification import as_values, solve_targets, solved_value, verify_step
 
@@ -34,7 +35,7 @@ def test_transfer_differs_from_practice(p):
 
 
 def test_offline_copy_is_current():
-    assert json.loads((STATIC / "data" / "packs.json").read_text(encoding="utf-8")) == json.loads(json.dumps([public_pack(p) for p in PACKS]))
+    assert json.loads((STATIC / "data" / "packs.json").read_text(encoding="utf-8")) == json.loads(json.dumps([public_pack(p) for p in product_problems()]))
 
 
 def test_locales_have_identical_keys():

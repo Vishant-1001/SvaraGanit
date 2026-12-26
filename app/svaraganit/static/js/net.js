@@ -20,7 +20,7 @@ let busy = Promise.resolve();
 export const syncSession = key => (busy = busy.then(() => push(key)).catch(() => 'pending'));
 async function push(key) {
   const r = await db.session(key);
-  if (!r || !state.sync || !state.reachable || r.sync === 'synced' || r.sync === 'conflict') return r?.sync;
+  if (!r || r.kind === 'reaction' || !state.sync || !state.reachable || r.sync === 'synced' || r.sync === 'conflict') return r?.sync;
   const d = r.data;
   try {
     const out = await api('PUT', `/sessions/${encodeURIComponent(d.session_id)}/sync`, { pack: { ...d.pack, diagram_img: undefined }, mode: d.mode, status: d.status, scaffold_stage: d.stage,

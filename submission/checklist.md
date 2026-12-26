@@ -30,12 +30,12 @@ Rules checked on the [official contest page](https://mycareernet.co/mycareernet/
 ## Code repository
 
 - [ ] Photo reading scored on 15 to 20 real photos with live Gemini, using `app/scripts/photobench.py`. Report silent errors as well as successes.
-- [x] Working app, with 288 passing tests and a one-command start.
+- [x] Working app, with 383 passing tests and a one-command start.
 - [x] No API keys found in the committed files.
 - [x] Pinned packages install in a clean environment on Windows.
 - [x] Pushed to <https://github.com/Vishant-1001/SvaraGanit>.
 - [ ] **Judges can open the link.** On 23 December it could not be opened without signing in. Make it public or give the judges access, then test it in a private browser window.
-- [ ] Before making it public, decide what should be visible. The judge Q&A, competitor notes and pricing plans are together in `internal/`. Deleting the folder would still leave them in the history.
+- [ ] Before making it public, decide what should be visible. The audit, judge Q&A, competitor notes and pricing plans are together in `internal/`. Deleting the folder would still leave them in the history.
 - [x] Packages, models and data are listed with their licences in [tools and data](../docs/tools-and-data.md).
 - [ ] The team has completed the development tools section of that list, including any AI assistants used.
 - [ ] The repository has a licence file, if you want others to reuse the code.
@@ -43,19 +43,19 @@ Rules checked on the [official contest page](https://mycareernet.co/mycareernet/
 ## Presentation (PPT)
 
 - [ ] Solution overview and key features
-- [ ] Technology and architecture: use the [architecture document](../docs/architecture.md)
+- [ ] Technology and architecture: use the [architecture document](../docs/SVARAGANIT_FINAL_ARCHITECTURE.md)
 - [ ] GenAI models and components: use the [GenAI document](../docs/genai.md). Say what has and has not been tested live
 - [ ] Data sources and processing: use [tools and data](../docs/tools-and-data.md)
 - [ ] Security, privacy and responsible AI: use the [security report](../docs/security-and-responsible-ai.md)
 - [ ] Scalability and real-world use: use the [scalability document](../docs/scalability.md), with prices and margins marked as estimates
-- [ ] Every number matches the [benchmark results](../docs/benchmark.md)
+- [ ] Every number matches the [evaluation report](../docs/SVARAGANIT_EVALUATION_REPORT.md)
 
 Save it as `submission/presentation.pptx`.
 
 ## Video
 
 - [ ] 3 to 5 minutes, MP4, 100 MB or less, with clear audio
-- [ ] Follows the [demo script](video-script.md)
+- [ ] Follows the [demo script](SVARAGANIT_DEMO_SCRIPT.md)
 - [ ] Shows nothing simulated as if it were live
 - [ ] Has captions
 

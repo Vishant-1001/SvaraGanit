@@ -17,7 +17,8 @@ import numpy as np  # noqa: E402
 
 from svaraganit import __version__, schematics  # noqa: E402
 from svaraganit.ast_engine import apply_ast_intent, compute_concise_step_diff, parse_equation_to_ast as P, sanitize_math_expression, verbalize_ast  # noqa: E402
-from svaraganit.curriculum_packs import build_bundled_curriculum_packs, make_series_parallel_circuit_bitmap  # noqa: E402
+from svaraganit.problems import product_problems  # noqa: E402
+from svaraganit.curriculum_packs import make_series_parallel_circuit_bitmap  # noqa: E402
 from svaraganit.diagrams import compile_diagram  # noqa: E402
 from svaraganit.diagrams.svg_import import render_svg  # noqa: E402
 from svaraganit.extractors import extract_prose_givens  # noqa: E402
@@ -88,7 +89,7 @@ def run() -> dict:
     ascii_only = sum(bool(re.search(rf"(?<![\d.]){re.escape(p['answer'])}(?!\.?\d)", p["text"])) for p in probes)
 
     full, diff = [], []
-    for p in build_bundled_curriculum_packs():
+    for p in product_problems():
         w, prev = p.worked_example, None
         for e in [w.initial_expression, *(s.expression for s in w.steps)]:
             cur = P(e, w.allowed_symbols)

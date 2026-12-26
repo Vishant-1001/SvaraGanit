@@ -55,12 +55,12 @@ def test_ai_draft_is_labelled_checked_and_optional(browser, gemini):
     assert "No equation was found" in read(ai=False) and not gemini["seen"]
     gemini["reply"] = {"equation": "n = 7", "unknown": "n", "givens": {}}  # solves it for the learner: refused
     t = read()
-    assert "[OFFLINE-DETERMINISTIC]" in t and "AI help was not available" in t
+    assert "AI help was not available" in t and "Save and open" in t
     gemini["status"] = 500
-    assert "[OFFLINE-DETERMINISTIC]" in read()
+    assert "AI help was not available" in read()
     gemini.update(status=200, reply={"equation": "n + 5 = 12", "unknown": "n", "givens": {}})
     t = read()
-    assert "[LIVE-GENAI]" in t and "AI suggested the equation" in t and "uncertain" in t
+    assert "AI suggested this equation" in t
     path, key, body = gemini["seen"][-1]
     assert key == "stand-in-key" and "stand-in-key" not in path and a.page.evaluate("async () => (await (await fetch('/api/v5/health')).text()).includes('stand-in')") is False
     a.page.get_by_role("button", name="Save and open").click()
@@ -101,10 +101,10 @@ VARIANTS = {
     "slightly soft": (lambda im: im.resize((2400, 1680)).filter(ImageFilter.GaussianBlur(1.5)), "clear enough", ""),
     "dark": (lambda im: im.point(lambda v: v // 5), "too dark", ""),
     "badly blurred": (lambda im: im.filter(ImageFilter.GaussianBlur(12)), "blurred", ""),
-    "blank in shadow": (lambda im: shadowed(Image.new("RGB", im.size, "#f4f1ea")), "No print", ""),
+    "blank in shadow": (lambda im: shadowed(Image.new("RGB", im.size, "#f4f1ea")), "Little or no print", ""),
     "blurred": (lambda im: im.filter(ImageFilter.GaussianBlur(7)), "blurred", ""),
     "cut off": (lambda im: im.crop((130, 0, 1000, 700)), "clear enough", "left"),
-    "blank": (lambda im: Image.new("RGB", im.size, "#f4f1ea"), "No print", ""),
+    "blank": (lambda im: Image.new("RGB", im.size, "#f4f1ea"), "Little or no print", ""),
 }
 
 
@@ -124,6 +124,21 @@ def test_photo_is_judged_on_the_device_before_anything_is_sent(browser, gemini, 
     said = a.page.locator("#pmsg").inner_text()
     assert want in said and (f"missing: {side}" in said if side else "missing" not in said), said
     assert not gemini["seen"] and not a.errors
+    c.close()
+
+
+@pytest.mark.parametrize("size", [26, 36])
+@pytest.mark.parametrize("text", ["x + 1 = 2", "1. हल करें: 5x − 2 = 3x + 8"])
+def test_a_sharp_page_with_very_little_print_is_not_called_blurred_or_empty(browser, gemini, text, size):
+    c = browser.new_context(viewport={"width": 900, "height": 500})
+    a, sheet = App(c.new_page(), gemini["url"]), c.new_page()
+    sheet.set_content(f"<body style=\"padding:60px;font:{size}px 'Nirmala UI'\">{text}")
+    a.onboard()
+    a.go("photo")
+    choose(a, sheet.screenshot())
+    assert "clear enough" in a.page.locator("#pmsg").inner_text()
+    choose(a, jpeg(Image.new("RGB", (900, 500), "white")))
+    assert a.page.get_by_role("button", name="Read it anyway").count() == 1 or a.page.locator("#pmsg + button").count() == 1  # advice, never a dead end
     c.close()
 
 
@@ -150,7 +165,8 @@ def test_photo_to_solved_question_with_a_disagreement(browser, gemini, printed):
     assert first.locator(".error").is_visible() and a.page.evaluate("document.activeElement.className") == "error"
     group = first.get_by_role("group")
     assert "2x +" in group.locator("legend").inner_text()
-    group.get_by_label("6", exact=True).check()
+    assert "2 of 3 readings" in group.inner_text() and group.locator("input:checked").count() == 0  # evidence, not a decision
+    group.get_by_label("6. 2 of 3 readings").check()
     first.get_by_role("button", name="This is right").click()
     a.page.get_by_role("button", name="Save and open").click()
     a.page.locator("ul.list button").nth(0).click()
@@ -159,7 +175,7 @@ def test_photo_to_solved_question_with_a_disagreement(browser, gemini, printed):
     a.type_line("x = 6")
     assert all("Follows" in x for x in a.chips()[-2:]) and not a.errors
     sent = [json.loads(b) for _, _, b in gemini["seen"] if b"transcribe" in b]
-    assert len(sent) == 2 and sent[0] != sent[1]
+    assert len(sent) == 3 and len({str(x) for x in sent}) == 3  # two readings, then a third because they differed
     c.close()
 
 

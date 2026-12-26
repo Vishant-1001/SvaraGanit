@@ -1,5 +1,42 @@
 # SvaraGanit implementation changelog
 
+## 26 December 2026: teacher and student, and a balance you can hear
+
+**Added**
+
+- **Class.** A teacher sends an equation or a chemical equation under an 8-character code. The student solves it, checks a list of possible typing slips and sends it. The teacher sees every line and comments on any of them. The student hears the comment on that line.
+- **Hear the balance** (`Alt+9`). Each side is a note. Same note: level. Different notes: tipped, with the heavier side lower. Every result is also spoken and drawn. Not offered in "New problem, no help", where it would give away the check.
+- **Balance a chemical equation.** Atoms are counted by fixed rules, the same in Python and JavaScript. Works offline.
+- The database gains three tables. An existing one upgrades in place.
+
+**Fixed**
+
+- A question such as `5x = 10` was taken for a known value, so no equation was found.
+- If the connection dropped while the app was starting, a status text could be missing.
+
+**Result:** 383 tests pass. No teacher or student has used this yet.
+
+**Note:** the strategy had frozen new features until blind learners had tried the app. The team chose to build this first. Learner testing is still the most important next step.
+
+## 23 December 2026: one product, one task
+
+The product is now only this: take one equation from a page or typed text to a finished solution. Reasons are in the [strategy](SVARAGANIT_FINAL_PRODUCT_STRATEGY.md).
+
+**Removed from the app:** data tables, circuits, triangles, assessment slate, record codes, Braille files, and import of files. The server code remains, off by default (`SVARA_LAB=1`).
+
+**Added or changed**
+
+- 18 practice problems, covering six skills in each language, replace the 10 mixed ones.
+- Questions with two unknowns, a non-linear equation or no single answer are refused at the start.
+- A third reading of a photo when the first two differ, shown as a count.
+- The current line sits beside the actions, and `Alt+8` reads it.
+- Hints for combining like terms and for an unknown on both sides.
+- An independent check of 2,800 random steps is part of the tests.
+
+**Fixed:** see the [evaluation report](SVARAGANIT_EVALUATION_REPORT.md). 353 tests pass.
+
+**Compatibility:** work saved earlier with circuits, tables or the assessment slate can be read and saved as a teacher page, but not continued.
+
 ## 23 December 2026: photograph a question
 
 - New photo screen, now the first choice on the home page, in all three languages.

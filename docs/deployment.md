@@ -1,4 +1,4 @@
-# SvaraGanit v5.0: deployment guide
+# SvaraGanit: deployment guide
 
 ## On one computer
 
@@ -27,6 +27,8 @@ All are optional environment variables. `.env.example` lists them, but the app d
 | `SVARA_DB_PATH` | `svaraganit_sessions.sqlite3` | Database file |
 | `GEMINI_API_KEY` | none | Turns AI help on. Google may charge for use |
 | `SVARA_GENAI_MODEL` | `gemini-3.5-flash` | Check [Google's list](https://ai.google.dev/gemini-api/docs/deprecations) before relying on a model |
+| `SVARA_GENAI_SECOND_MODEL` | same model | A different model for the second photo reading |
+| `SVARA_LAB` | off | `1` turns on removed features, for developers only |
 | `SVARA_GENAI_ENABLED` | `1` | `0` keeps AI off even with a key |
 
 ## For a classroom or the public
@@ -38,7 +40,11 @@ This has not been done or tested. Before opening it to others:
 3. Keep the app on `127.0.0.1` and let only the web server reach it.
 4. Run a single app process. Its write lock and AI request limit work within one process.
 5. Decide how long to keep learner data, and get consent suited to the learners' ages.
-6. Finish the screen-reader checks in the [accessibility report](accessibility.md).
+6. Finish the screen-reader checks in the [accessibility report](SVARAGANIT_ACCESSIBILITY_TEST_REPORT.md).
+
+## Class on separate devices
+
+A link made on `localhost` opens only on that computer. For teachers and students on their own devices, complete the list above first. Before real students use it, limit how often one address may try codes, and decide when questions and answers are deleted.
 
 ## Back up and upgrade
 

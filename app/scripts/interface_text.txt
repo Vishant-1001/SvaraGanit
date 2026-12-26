@@ -4,7 +4,7 @@ skip || Skip to content || सीधे मुख्य भाग पर जा�
 nav || Main || मुख्य || முதன்மை
 nav_home || My work || मेरा काम || என் பணி
 nav_library || Problems || प्रश्न || கணக்குகள்
-nav_import || Add a problem || प्रश्न जोड़ें || கணக்கைச் சேர்
+nav_import || Type a question || प्रश्न लिखें || தட்டச்சு
 nav_settings || Settings || सेटिंग || அமைப்புகள்
 nav_help || Help || सहायता || உதவி
 net_online || Server connected || सर्वर जुड़ा है || சேவையகம் இணைந்துள்ளது
@@ -41,8 +41,7 @@ continue || Continue || जारी रखें || தொடர்
 open_review || Review and export || देखें और निर्यात करें || பார்த்து ஏற்றுமதி செய்
 lines_n || {n} lines || {n} पंक्तियाँ || {n} வரிகள்
 mode_guided_practice || Practice || अभ्यास || பயிற்சி
-mode_exam_slate || Assessment slate || मूल्यांकन स्लेट || மதிப்பீட்டுப் பலகை
-mode_transfer_check || Transfer task, no help || स्थानांतरण कार्य, बिना मदद || மாற்றுப் பணி, உதவியின்றி
+mode_transfer_check || New problem, no help || नया प्रश्न, बिना मदद || புதிய கணக்கு, உதவியின்றி
 sync_synced || Saved on server || सर्वर पर सहेजा गया || சேவையகத்தில் சேமிக்கப்பட்டது
 sync_pending || Saved on this device || इस उपकरण पर सहेजा गया || இந்தச் சாதனத்தில் சேமிக்கப்பட்டது
 sync_failed || Saved here. The server refused the copy || यहाँ सहेजा गया। सर्वर ने प्रति स्वीकार नहीं की || இங்கே சேமிக்கப்பட்டது. சேவையகம் நகலை ஏற்கவில்லை
@@ -50,14 +49,8 @@ sync_conflict || Saved here. The server has a different history || यहाँ 
 sync_differs || The server's check gave a different result. Ask a teacher || सर्वर की जाँच का परिणाम अलग है। शिक्षक से पूछें || சேவையகச் சரிபார்ப்பின் முடிவு வேறுபடுகிறது. ஆசிரியரிடம் கேளுங்கள்
 lib_h || Problems || प्रश्न || கணக்குகள்
 lib_p || Every problem in this list works without internet. || इस सूची का हर प्रश्न इंटरनेट के बिना चलता है। || இந்தப் பட்டியலில் உள்ள எல்லாக் கணக்குகளும் இணையமின்றி இயங்கும்.
-lib_filter || Show || दिखाएँ || காட்டு
-lib_all || All topics || सभी विषय || எல்லாத் தலைப்புகளும்
 lib_mine || Problems you added || आपके जोड़े प्रश्न || நீங்கள் சேர்த்த கணக்குகள்
 lib_bundled || Included problems || शामिल प्रश्न || உள்ளடங்கிய கணக்குகள்
-dom_algebra || Algebra || बीजगणित || இயற்கணிதம்
-dom_dc_circuit || Electric circuits || विद्युत परिपथ || மின்சுற்றுகள்
-dom_planar_geometry || Triangles || त्रिभुज || முக்கோணங்கள்
-dom_data_table || Data tables || आँकड़ों की तालिकाएँ || தரவு அட்டவணைகள்
 lib_open || Open || खोलें || திற
 practice_choose || Choose how to work || काम करने का तरीका चुनें || செய்யும் முறையைத் தேர்ந்தெடு
 worked || Worked example || हल किया उदाहरण || தீர்க்கப்பட்ட எடுத்துக்காட்டு
@@ -68,63 +61,17 @@ guided || Guided practice || मार्गदर्शित अभ्या�
 guided_p || Each line is checked and the next kind of move is suggested. || हर पंक्ति जाँची जाती है और अगले कदम का सुझाव मिलता है। || ஒவ்வொரு வரியும் சரிபார்க்கப்படும்; அடுத்த நகர்வு பரிந்துரைக்கப்படும்.
 indep || Practice on your own || स्वयं अभ्यास || தனியாகப் பயிற்சி
 indep_p || Each line is checked. You do the simplifying, and hints come only when you ask. || हर पंक्ति जाँची जाती है। सरल करना आपका काम है और संकेत माँगने पर ही मिलता है। || ஒவ்வொரு வரியும் சரிபார்க்கப்படும். சுருக்குவது உங்கள் பணி; கேட்டால் மட்டுமே குறிப்பு கிடைக்கும்.
-transfer || Transfer task || स्थानांतरण कार्य || மாற்றுப் பணி
+transfer || New problem, no help || नया प्रश्न, बिना मदद || புதிய கணக்கு, உதவியின்றி
 transfer_p || A different problem on the same idea, with no checks or hints until you finish. || इसी विचार पर एक अलग प्रश्न। पूरा करने तक न जाँच, न संकेत। || அதே கருத்தில் வேறு கணக்கு. முடிக்கும் வரை சரிபார்ப்போ குறிப்போ இல்லை.
-exam || Assessment slate || मूल्यांकन स्लेट || மதிப்பீட்டுப் பலகை
-exam_p || A plain record of your lines. Hints, checks, AI and voice are off, and other pages stay closed until you finish. || आपकी पंक्तियों का सादा रिकॉर्ड। संकेत, जाँच, AI और आवाज़ बंद हैं और पूरा करने तक दूसरे पेज बंद रहते हैं। || உங்கள் வரிகளின் எளிய பதிவு. குறிப்பு, சரிபார்ப்பு, AI, குரல் ஆகியவை இல்லை. முடிக்கும் வரை மற்ற பக்கங்கள் மூடியிருக்கும்.
-exam_confirm || Start the assessment slate? You cannot use hints or other pages until you finish it. || मूल्यांकन स्लेट शुरू करें? पूरा करने तक संकेत और दूसरे पेज नहीं मिलेंगे। || மதிப்பீட்டுப் பலகையைத் தொடங்கவா? முடிக்கும் வரை குறிப்புகளும் மற்ற பக்கங்களும் கிடைக்காது.
-exam_banner || Assessment slate. Hints, checks, AI and voice are off. || मूल्यांकन स्लेट। संकेत, जाँच, AI और आवाज़ बंद हैं। || மதிப்பீட்டுப் பலகை. குறிப்பு, சரிபார்ப்பு, AI, குரல் இல்லை.
-exam_note || This is a practice tool, not an officially approved examination system. On your own device it cannot stop you from using other apps. || यह अभ्यास का साधन है, आधिकारिक रूप से स्वीकृत परीक्षा प्रणाली नहीं। आपके अपने उपकरण पर यह दूसरे ऐप नहीं रोक सकता। || இது பயிற்சிக் கருவி; அதிகாரப்பூர்வமாக அங்கீகரிக்கப்பட்ட தேர்வு முறை அல்ல. உங்கள் சாதனத்தில் பிற செயலிகளை இது தடுக்க முடியாது.
-exam_redirect || Finish the assessment slate before opening another page. || दूसरा पेज खोलने से पहले मूल्यांकन स्लेट पूरी करें। || வேறு பக்கத்தைத் திறக்கும் முன் மதிப்பீட்டுப் பலகையை முடிக்கவும்.
-transfer_banner || Transfer task. Checks and hints open after you finish. || स्थानांतरण कार्य। जाँच और संकेत पूरा करने के बाद खुलते हैं। || மாற்றுப் பணி. முடித்த பின் சரிபார்ப்பு கிடைக்கும்.
+transfer_banner || New problem, no help. Checks and hints open after you finish. || नया प्रश्न, बिना मदद। जाँच और संकेत पूरा करने के बाद खुलेंगे। || புதிய கணக்கு, உதவியின்றி. முடித்த பின் சரிபார்ப்பும் குறிப்பும் திறக்கும்.
 start || Start || शुरू करें || தொடங்கு
 cancel || Cancel || रद्द करें || ரத்து செய்
 back_lib || Back to problems || प्रश्नों पर वापस || கணக்குகளுக்குத் திரும்பு
 problem || Problem || प्रश्न || கணக்கு
 known || Known values || ज्ञात मान || தெரிந்த மதிப்புகள்
-explore || Explore the current line || वर्तमान पंक्ति को खोलकर देखें || தற்போதைய வரியை ஆராய்க
-raw_on || Inspect Raw MathML || मूल MathML देखें || மூல MathML ஐப் பார்
+raw_on || Let my screen reader read the maths itself || गणित मेरे स्क्रीन रीडर को पढ़ने दें || கணிதத்தை என் திரை வாசிப்பானே வாசிக்கட்டும்
 raw_note || Your screen reader now reads the equations itself. || अब आपका स्क्रीन रीडर समीकरण स्वयं पढ़ेगा। || இனி உங்கள் திரை வாசிப்பானே சமன்பாடுகளை வாசிக்கும்.
 raw_off_note || The spoken outline is back. || बोलकर बताई रूपरेखा फिर चालू है। || பேச்சு வடிவம் மீண்டும் உள்ளது.
-figure || Figure || चित्र || படம்
-fig_parts || Parts of the figure || चित्र के भाग || படத்தின் பகுதிகள்
-fig_battery || Battery {name}{val}, between points {u} and {v} || बैटरी {name}{val}, बिंदु {u} और {v} के बीच || மின்கலம் {name}{val}, புள்ளி {u}, {v} இடையே
-fig_resistor || Resistor {name}{val}, between points {u} and {v} || प्रतिरोधक {name}{val}, बिंदु {u} और {v} के बीच || மின்தடை {name}{val}, புள்ளி {u}, {v} இடையே
-fig_wire || Wire between points {u} and {v} || बिंदु {u} और {v} के बीच तार || புள்ளி {u}, {v} இடையே கம்பி
-fig_segment || Side {name} || भुजा {name} || பக்கம் {name}
-fig_vertex || Corner {name}{val} || शीर्ष {name}{val} || முனை {name}{val}
-tier_TIER_1_VERIFIED || Figure or table checked by the app || ऐप ने चित्र या तालिका जाँची है || படம் அல்லது அட்டவணையைச் செயலி சரிபார்த்தது
-tier_TIER_2_DISCLOSED_AMBIGUITY || Something here is uncertain || यहाँ कुछ अनिश्चित है || இங்கே ஏதோ உறுதியற்றது
-tier_TIER_3_ABSTAINED || The app could not read this || ऐप इसे पढ़ नहीं सका || செயலியால் இதைப் படிக்க முடியவில்லை
-teacher_ok || Confirmed by a teacher || शिक्षक ने पुष्टि की है || ஆசிரியர் உறுதிப்படுத்தினார்
-teacher_btn || A teacher has checked this figure || शिक्षक ने यह चित्र जाँच लिया है || ஆசிரியர் இந்தப் படத்தைச் சரிபார்த்தார்
-reading || How do you read the figure? || आप चित्र को कैसे पढ़ते हैं? || படத்தை எப்படிப் படிக்கிறீர்கள்?
-reading_need || Your choice is written next to each line. || आपका चुनाव हर पंक्ति के साथ लिखा जाएगा। || உங்கள் தேர்வு ஒவ்வொரு வரியுடனும் பதிவாகும்.
-br_crossing_wires_joined || The crossing wires touch || काटते हुए तार जुड़े हैं || குறுக்கிடும் கம்பிகள் இணைந்துள்ளன
-br_crossing_wires_separate || The crossing wires do not touch || काटते हुए तार जुड़े नहीं हैं || குறுக்கிடும் கம்பிகள் இணையவில்லை
-br_as_stated || Follow the written problem || लिखित प्रश्न के अनुसार || எழுதப்பட்ட கணக்கின்படி
-table_h || Table || तालिका || அட்டவணை
-table_p || Choose cells, then a calculation. The app writes the setup, not the answer. || खाने चुनें, फिर गणना चुनें। ऐप केवल गणना लिखता है, उत्तर नहीं। || கட்டங்களைத் தேர்ந்தெடுத்து, பின் கணக்கீட்டைத் தேர்ந்தெடுக்கவும். செயலி அமைப்பை மட்டும் எழுதும், விடையை அல்ல.
-table_help || Use the arrow keys to move between cells. Press Enter to choose a cell. || खानों के बीच जाने के लिए तीर कुंजियाँ और चुनने के लिए Enter दबाएँ। || கட்டங்களுக்கிடையே நகர அம்புக்குறி விசைகள்; தேர்ந்தெடுக்க Enter.
-table_sel || Chosen: {list} || चुने गए: {list} || தேர்ந்தவை: {list}
-table_none || No cells chosen. || कोई खाना नहीं चुना। || கட்டம் எதுவும் தேர்ந்தெடுக்கப்படவில்லை.
-table_op || Calculation || गणना || கணக்கீடு
-table_make || Write the setup || गणना लिखें || அமைப்பை எழுது
-table_use || Use as my next line || इसे अगली पंक्ति बनाएँ || என் அடுத்த வரியாகப் பயன்படுத்து
-table_clear || Clear cells || चुनाव हटाएँ || தேர்வை நீக்கு
-cell_picked || Chosen, number {n}. || चुना गया, क्रम {n}। || தேர்ந்தது, எண் {n}.
-cell_unpicked || Removed. || हटाया गया। || நீக்கப்பட்டது.
-op_sum || Sum || योग || கூடுதல்
-op_average || Average || औसत || சராசரி
-op_difference || Difference: first minus second || अंतर: पहला घटा दूसरा || வேறுபாடு: முதலாவது கழித்தல் இரண்டாவது
-op_ratio || Ratio: first over second || अनुपात: पहला बटा दूसरा || விகிதம்: முதலாவது கீழ் இரண்டாவது
-op_percent_of || First as a percent of second || पहला, दूसरे का कितना प्रतिशत || முதலாவது, இரண்டாவதன் எத்தனை சதவீதம்
-op_percent_change || Percent change from first to second || पहले से दूसरे तक प्रतिशत बदलाव || முதலாவதிலிருந்து இரண்டாவதற்குச் சதவீத மாற்றம்
-op_compare || Compare first with second || पहले की दूसरे से तुलना || முதலாவதை இரண்டாவதுடன் ஒப்பிடு
-cmp_greater || The first value is greater than the second. || पहला मान दूसरे से बड़ा है। || முதல் மதிப்பு இரண்டாவதை விடப் பெரியது.
-cmp_less || The first value is less than the second. || पहला मान दूसरे से छोटा है। || முதல் மதிப்பு இரண்டாவதை விடச் சிறியது.
-cmp_equal || The two values are equal. || दोनों मान बराबर हैं। || இரண்டு மதிப்புகளும் சமம்.
-setup_is || Setup: {x} || गणना: {x} || அமைப்பு: {x}
 ledger || Your lines || आपकी पंक्तियाँ || உங்கள் வரிகள்
 line_n || Line {n} || पंक्ति {n} || வரி {n}
 st_given || Given || दिया गया || தரப்பட்டது
@@ -163,7 +110,7 @@ added_ok || Line {n} follows. {x} || पंक्ति {n} सही है। 
 added_bad || Line {n} does not follow from the line before. {hint} || पंक्ति {n} पिछली पंक्ति से नहीं निकलती। {hint} || வரி {n} முந்தைய வரியிலிருந்து வரவில்லை. {hint}
 added_plain || Line {n} recorded. {x} || पंक्ति {n} दर्ज हुई। {x} || வரி {n} பதிவானது. {x}
 solved || Solved. {x} || हल हो गया। {x} || தீர்ந்தது. {x}
-solved_next || Try the transfer task to see if the idea works on a new problem. || यह विचार नए प्रश्न पर चलता है या नहीं, देखने के लिए स्थानांतरण कार्य करें। || இந்தக் கருத்து புதிய கணக்கிலும் பயன்படுகிறதா என அறிய மாற்றுப் பணியைச் செய்யுங்கள்.
+solved_next || Try a new problem without help. || अब बिना मदद नया प्रश्न करके देखें। || இப்போது உதவியின்றி புதிய கணக்கை முயலுங்கள்.
 next_move || Suggested move || सुझाया कदम || பரிந்துரைத்த நகர்வு
 undo || Undo last line || पिछली पंक्ति वापस लें || கடைசி வரியை நீக்கு
 undone || Undone. Current line: {x} || वापस लिया। वर्तमान पंक्ति: {x} || நீக்கப்பட்டது. தற்போதைய வரி: {x}
@@ -179,55 +126,26 @@ finish || Finish || पूरा करें || முடி
 finish_q || Finish? You cannot add or change lines after this. || पूरा करें? इसके बाद पंक्तियाँ जोड़ या बदल नहीं सकते। || முடிக்கவா? இதன் பின் வரிகளைச் சேர்க்கவோ மாற்றவோ முடியாது.
 finish_yes || Yes, finish || हाँ, पूरा करें || ஆம், முடி
 finished || Finished. The record is closed. || पूरा हुआ। रिकॉर्ड बंद है। || முடிந்தது. பதிவு மூடப்பட்டது.
-rev_h || Review and export || देखें और निर्यात करें || பார்த்து ஏற்றுமதி செய்
-rev_ok || This record is intact. || यह रिकॉर्ड ज्यों का त्यों है। || இந்தப் பதிவு மாறாமல் உள்ளது.
-rev_bad || This record was changed after it was written. || यह रिकॉर्ड लिखे जाने के बाद बदला गया है। || எழுதப்பட்ட பின் இந்தப் பதிவு மாற்றப்பட்டுள்ளது.
-rev_note || This shows whether the record changed, not who wrote it. || यह बताता है कि रिकॉर्ड बदला या नहीं, यह नहीं कि किसने लिखा। || பதிவு மாறியதா என்பதை இது காட்டும்; எழுதியவர் யார் என்பதை அல்ல.
-rev_code || Record code || रिकॉर्ड कोड || பதிவுக் குறியீடு
+rev_h || Your finished work || आपका पूरा काम || உங்கள் முடித்த வேலை
 rev_check || Check my lines now || अब मेरी पंक्तियाँ जाँचें || என் வரிகளை இப்போது சரிபார்
 rev_checked || {ok} of {n} lines follow. || {n} में से {ok} पंक्तियाँ सही हैं। || {n} வரிகளில் {ok} சரி.
 exp_h || Save a copy || प्रति सहेजें || நகலைச் சேமி
-exp_p || These files are made on this device and work offline. || ये फ़ाइलें इसी उपकरण पर बनती हैं और ऑफ़लाइन काम करती हैं। || இந்தக் கோப்புகள் இந்தச் சாதனத்திலேயே உருவாகின்றன; இணையம் தேவையில்லை.
+exp_p || Your teacher can open this page in any browser. It is made on this device and works offline. || आपके शिक्षक यह पेज किसी भी ब्राउज़र में खोल सकते हैं। यह इसी उपकरण पर बनता है। || உங்கள் ஆசிரியர் இந்தப் பக்கத்தை எந்த உலாவியிலும் திறக்கலாம். இது இந்தச் சாதனத்திலேயே உருவாகிறது.
 exp_teacher || Page for a teacher (HTML) || शिक्षक के लिए पेज (HTML) || ஆசிரியருக்கான பக்கம் (HTML)
 exp_print || Print || छापें || அச்சிடு
-exp_nemeth || Maths in Nemeth Braille (BRF) || गणित, नेमेथ ब्रेल (BRF) || கணிதம், நெமெத் பிரெய்ல் (BRF)
-exp_bharati || Problem text in Bharati Braille (BRF) || प्रश्न, भारती ब्रेल (BRF) || கணக்கு உரை, பாரதி பிரெய்ல் (BRF)
-exp_record || Full record (JSON) || पूरा रिकॉर्ड (JSON) || முழுப் பதிவு (JSON)
-exp_svara || Problem file (.svara) || प्रश्न फ़ाइल (.svara) || கணக்குக் கோப்பு (.svara)
-exp_braille_note || A Braille teacher has not checked this output. || इस ब्रेल को किसी ब्रेल शिक्षक ने नहीं जाँचा है। || இதை பிரெய்ல் ஆசிரியர் சரிபார்க்கவில்லை.
 exp_done || {name} was saved. || {name} सहेजी गई। || {name} சேமிக்கப்பட்டது.
-exp_acr || Accessibility report (JSON) || सुगम्यता रिपोर्ट (JSON) || அணுகல்தன்மை அறிக்கை (JSON)
-imp_h || Add a problem || प्रश्न जोड़ें || கணக்கைச் சேர்
-imp_what || What do you have? || आपके पास क्या है? || உங்களிடம் என்ன உள்ளது?
-imp_text || Text or an equation || पाठ या समीकरण || உரை அல்லது சமன்பாடு
-imp_table || A table (CSV, Markdown, HTML or JSON) || तालिका (CSV, Markdown, HTML या JSON) || அட்டவணை (CSV, Markdown, HTML அல்லது JSON)
-imp_image || A picture of a circuit or triangle (PNG or JPEG) || परिपथ या त्रिभुज की तस्वीर (PNG या JPEG) || மின்சுற்று அல்லது முக்கோணப் படம் (PNG அல்லது JPEG)
-imp_svg || A drawing file (SVG) || रेखाचित्र फ़ाइल (SVG) || வரைபடக் கோப்பு (SVG)
-imp_html || A web page with MathML || MathML वाला वेब पेज || MathML உள்ள வலைப்பக்கம்
-imp_svara || A SvaraGanit file (.svara) || SvaraGanit फ़ाइल (.svara) || SvaraGanit கோப்பு (.svara)
-imp_title || Title (optional) || शीर्षक (वैकल्पिक) || தலைப்பு (விருப்பம்)
-imp_prose || Problem text || प्रश्न का पाठ || கணக்கின் உரை
-imp_prose_help || Include the known values, for example R_1 = 6 ohm. || ज्ञात मान भी लिखें, जैसे R_1 = 6 ओम। || தெரிந்த மதிப்புகளையும் எழுதவும். எடுத்துக்காட்டு: R_1 = 6 ஓம்.
-imp_first || First line (optional) || पहली पंक्ति (वैकल्पिक) || முதல் வரி (விருப்பம்)
-imp_first_help || Leave empty to let the app find the equation in the text. || खाली छोड़ें तो ऐप पाठ में समीकरण खोजेगा। || வெறுமையாக விட்டால் செயலி உரையில் சமன்பாட்டைத் தேடும்.
-imp_paste || Paste it here || यहाँ चिपकाएँ || இங்கே ஒட்டவும்
-imp_file || Choose a file || फ़ाइल चुनें || கோப்பைத் தேர்ந்தெடு
-imp_domain || Type of figure || चित्र का प्रकार || படத்தின் வகை
-imp_ai || Let AI (Gemini) help read this. The text or picture is sent to Google. || AI (Gemini) से पढ़ने में मदद लें। पाठ या तस्वीर Google को भेजी जाएगी। || படிக்க AI (Gemini) உதவட்டும். உரை அல்லது படம் Google க்கு அனுப்பப்படும்.
+imp_h || Type a question || प्रश्न लिखें || கேள்வியைத் தட்டச்சு செய்
+imp_prose || Question || प्रश्न || கேள்வி
+imp_prose_help || Type or paste it. Write maths as you would say it on a keyboard, for example (x + 3)/4 = 5. || लिखें या चिपकाएँ। गणित ऐसे लिखें: (x + 3)/4 = 5। || தட்டச்சு செய்யவும் அல்லது ஒட்டவும். கணிதத்தை இப்படி எழுதவும்: (x + 3)/4 = 5.
+imp_ai || Let AI (Gemini) turn words into an equation. The question is sent to Google. || AI (Gemini) से शब्दों को समीकरण में बदलवाएँ। प्रश्न Google को भेजा जाएगा। || சொற்களைச் சமன்பாடாக மாற்ற AI (Gemini) உதவட்டும். கேள்வி Google-க்கு அனுப்பப்படும்.
 imp_go || Read it || पढ़ें || படி
 imp_busy || Reading… || पढ़ा जा रहा है… || படிக்கப்படுகிறது…
-imp_offline || Pictures, drawings, tables and web pages need the server, which cannot be reached now. Text with an equation and .svara files still work. || तस्वीर, रेखाचित्र, तालिका और वेब पेज के लिए सर्वर चाहिए, जो अभी नहीं मिल रहा। समीकरण वाला पाठ और .svara फ़ाइल काम करेंगे। || படம், வரைபடம், அட்டவணை, வலைப்பக்கம் ஆகியவற்றுக்குச் சேவையகம் தேவை; அது இப்போது கிடைக்கவில்லை. சமன்பாடுள்ள உரையும் .svara கோப்பும் இயங்கும்.
-imp_result || Result || परिणाम || முடிவு
+imp_result || Equation || समीकरण || சமன்பாடு
 imp_ready || Ready to solve || हल करने के लिए तैयार || தீர்க்கத் தயார்
 imp_firstline || First line || पहली पंक्ति || முதல் வரி
-imp_pick || Choose the first line || पहली पंक्ति चुनें || முதல் வரியைத் தேர்ந்தெடு
 imp_write || Or write the first line || या पहली पंक्ति लिखें || அல்லது முதல் வரியை எழுதவும்
-imp_table_first || Choose cells and a calculation to make the first line. || पहली पंक्ति बनाने के लिए खाने और गणना चुनें। || முதல் வரிக்குக் கட்டங்களையும் கணக்கீட்டையும் தேர்ந்தெடுக்கவும்.
-imp_use || Use this line || यह पंक्ति इस्तेमाल करें || இந்த வரியைப் பயன்படுத்து
 imp_save || Save and open || सहेजें और खोलें || சேமித்துத் திற
-imp_tier3 || The app would not guess. Type the problem, or ask someone to describe the figure. || ऐप अंदाज़ा नहीं लगाएगा। प्रश्न लिखें या किसी से चित्र का वर्णन करवाएँ। || செயலி ஊகிக்காது. கணக்கைத் தட்டச்சு செய்யவும் அல்லது படத்தை விவரிக்கச் சொல்லவும்.
-imp_live || Partly read by AI. Check it against the original. || कुछ भाग AI ने पढ़ा है। मूल से मिलाएँ। || ஒரு பகுதியை AI படித்தது. மூலத்துடன் ஒப்பிடவும்.
-imp_local || Read by fixed rules, without AI. || AI के बिना, तय नियमों से पढ़ा गया। || AI இன்றி, நிலையான விதிகளால் படிக்கப்பட்டது.
+imp_live || AI suggested this equation. Check that it matches the question. || यह समीकरण AI ने सुझाया है। देखें कि प्रश्न से मेल खाता है। || இந்தச் சமன்பாட்டை AI பரிந்துரைத்தது. கேள்வியுடன் பொருந்துகிறதா எனப் பாருங்கள்.
 set_h || Settings || सेटिंग || அமைப்புகள்
 set_saved || Setting saved. || सेटिंग सहेजी गई। || அமைப்பு சேமிக்கப்பட்டது.
 set_profile || Profile || प्रोफ़ाइल || சுயவிவரம்
@@ -255,7 +173,7 @@ help_does || What it does || क्या करती है || என்ன �
 help_repeat || Repeat the last message || पिछला संदेश दोहराएँ || கடைசிச் செய்தியை மீண்டும் சொல்
 help_esc || Close the open panel || खुला पैनल बंद करें || திறந்த பலகத்தை மூடு
 help_write || Writing maths || गणित लिखना || கணிதம் எழுதுதல்
-help_write_p || Use letters and numbers, + − * / ^ ( ) and =. Write R_1 for R with a small 1. || अक्षर, संख्याएँ, + − * / ^ ( ) और = इस्तेमाल करें। छोटे 1 वाले R के लिए R_1 लिखें। || எழுத்து, எண், + − * / ^ ( ) மற்றும் = பயன்படுத்தவும். சிறிய 1 உள்ள R க்கு R_1 என எழுதவும்.
+help_write_p || Use letters and numbers, + − * / ^ ( ) and =. You can write 2x for 2 times x. || अक्षर, संख्याएँ, + − * / ^ ( ) और = इस्तेमाल करें। 2 गुणा x के लिए 2x लिख सकते हैं। || எழுத்துகள், எண்கள், + − * / ^ ( ) மற்றும் = பயன்படுத்தவும். 2 பெருக்கல் x என்பதை 2x என எழுதலாம்.
 help_voice || Speaking maths || गणित बोलना || கணிதம் சொல்லுதல்
 help_voice_p || Say a whole line, such as “one over R p equals one over six plus one over twelve”, or an action, such as “subtract four from both sides”. || पूरी पंक्ति बोलें, जैसे “एक बटा R p बराबर एक बटा छह जमा एक बटा बारह”, या क्रिया, जैसे “दोनों पक्षों से चार घटाओ”। || முழு வரியைச் சொல்லுங்கள், அல்லது “இரு பக்கமும் நான்கு கழி” போன்ற செயலைச் சொல்லுங்கள்.
 help_sr || Using a screen reader || स्क्रीन रीडर के साथ || திரை வாசிப்பானுடன்
@@ -281,10 +199,8 @@ err_NEEDS_OPERATION || Say whether to add, subtract, multiply or divide. || ब�
 err_NO_GIVENS || None of the known values can be put into this line. || इस पंक्ति में कोई ज्ञात मान नहीं रखा जा सकता। || இந்த வரியில் பிரதியிடத் தெரிந்த மதிப்பு இல்லை.
 err_DIVIDE_BY_ZERO || This would divide or multiply by zero, so it is not allowed. || इसमें शून्य से भाग या गुणा होगा, इसलिए यह मान्य नहीं है। || இது பூச்சியத்தால் வகுக்கும் அல்லது பெருக்கும்; அனுமதி இல்லை.
 err_NOT_UNDERSTOOD || “{detail}” was not understood. || “{detail}” समझ नहीं आया। || “{detail}” புரியவில்லை.
-err_NEEDS_CELLS || Choose the cells first. This calculation may need two. || पहले खाने चुनें। इस गणना के लिए दो खाने चाहिए हो सकते हैं। || முதலில் கட்டங்களைத் தேர்ந்தெடுக்கவும். இக்கணக்கீட்டுக்கு இரண்டு தேவைப்படலாம்.
 err_MISSING_VALUES || A chosen cell has no number. || चुने गए खाने में संख्या नहीं है। || தேர்ந்த கட்டத்தில் எண் இல்லை.
 err_AMBIGUOUS_UNITS || The chosen cells use different units. || चुने गए खानों की इकाइयाँ अलग हैं। || தேர்ந்த கட்டங்களின் அலகுகள் வேறுபடுகின்றன.
-err_NEEDS_BRANCH || First choose how you read the figure. || पहले चुनें कि आप चित्र को कैसे पढ़ते हैं। || முதலில் படத்தை எப்படிப் படிக்கிறீர்கள் எனத் தேர்ந்தெடுக்கவும்.
 err_STATE || This cannot be done now. || यह अभी नहीं हो सकता। || இதை இப்போது செய்ய முடியாது.
 err_MODE_LOCKED || This is locked until you finish. || पूरा करने तक यह बंद है। || முடிக்கும் வரை இது பூட்டப்பட்டுள்ளது.
 err_TAB || This work was changed in another tab. The newest copy is now shown. || यह काम दूसरे टैब में बदला गया। अब नई प्रति दिखाई गई है। || இந்தப் பணி வேறு தாவலில் மாற்றப்பட்டது. புதிய நகல் இப்போது காட்டப்படுகிறது.
@@ -297,24 +213,8 @@ err_UNSUPPORTED_SVG || This kind of drawing is not supported. || इस तर�
 err_UNSUPPORTED_MATHML || Part of this MathML is not supported. || इस MathML का एक भाग समर्थित नहीं है। || இந்த MathML இன் ஒரு பகுதி ஆதரிக்கப்படவில்லை.
 err_UNSUPPORTED_DIAGRAM || Only circuits and triangles are supported. Choose the type of figure. || केवल परिपथ और त्रिभुज समर्थित हैं। चित्र का प्रकार चुनें। || மின்சுற்றும் முக்கோணமும் மட்டுமே. படத்தின் வகையைத் தேர்ந்தெடுக்கவும்.
 err_BAD_PACK || This is not a readable .svara file. || यह पढ़ने योग्य .svara फ़ाइल नहीं है। || இது படிக்கக்கூடிய .svara கோப்பு அல்ல.
-iss_HEADERS_INFERRED || The headings were worked out from the layout. || शीर्षक तालिका की बनावट से पहचाने गए। || தலைப்புகள் அமைப்பிலிருந்து ஊகிக்கப்பட்டன.
-iss_MISSING_VALUES || Some cells have no value. || कुछ खानों में मान नहीं है। || சில கட்டங்களில் மதிப்பு இல்லை.
-iss_RAGGED_ROWS || Some rows have a different number of cells. || कुछ पंक्तियों में खानों की संख्या अलग है। || சில வரிசைகளில் கட்டங்களின் எண்ணிக்கை வேறுபடுகிறது.
-iss_DUPLICATE_HEADERS || Two columns or rows have the same heading. || दो स्तंभों या पंक्तियों का शीर्षक एक है। || இரண்டு பத்திகள் அல்லது வரிசைகளுக்கு ஒரே தலைப்பு.
-iss_BLANK_HEADERS || A heading is empty. || एक शीर्षक खाली है। || ஒரு தலைப்பு வெறுமையாக உள்ளது.
-iss_AMBIGUOUS_UNITS || The units are not clear. || इकाइयाँ स्पष्ट नहीं हैं। || அலகுகள் தெளிவாக இல்லை.
-iss_TOTAL_MISMATCH || A total does not match the values above it. || एक योग ऊपर के मानों से मेल नहीं खाता। || ஒரு கூடுதல் மேலுள்ள மதிப்புகளுடன் பொருந்தவில்லை.
-iss_NON_NUMERIC_VALUES || Some cells contain words, not numbers. || कुछ खानों में संख्या नहीं, शब्द हैं। || சில கட்டங்களில் எண் இல்லை, சொற்கள் உள்ளன.
-iss_MULTIPLE_TABLES_FIRST_USED || Only the first table was used. || केवल पहली तालिका ली गई। || முதல் அட்டவணை மட்டும் பயன்பட்டது.
-iss_CROSSING_WITHOUT_DOT || Two wires cross without a dot, so they may or may not touch. || दो तार बिना बिंदु के काटते हैं, इसलिए वे जुड़े हो भी सकते हैं और नहीं भी। || இரண்டு கம்பிகள் புள்ளியின்றிக் குறுக்கிடுகின்றன; இணைந்திருக்கலாம் அல்லது இல்லாமலும் இருக்கலாம்.
-iss_LABELS || The app cannot tell which label belongs to which part. || ऐप नहीं बता सकता कि कौन-सा लेबल किस भाग का है। || எந்தப் பெயர் எந்தப் பகுதிக்கு உரியது எனத் தெரியவில்லை.
-iss_MISMATCH || The figure and the text do not agree. || चित्र और पाठ मेल नहीं खाते। || படமும் உரையும் பொருந்தவில்லை.
-iss_UNREADABLE || Part of the figure is not clear enough to read. || चित्र का एक भाग पढ़ने लायक साफ़ नहीं है। || படத்தின் ஒரு பகுதி படிக்கும் அளவுக்குத் தெளிவாக இல்லை.
-iss_NOT_COMPLETE || The figure is not a complete circuit or triangle that the app supports. || चित्र ऐप द्वारा समर्थित पूरा परिपथ या त्रिभुज नहीं है। || படம் செயலி ஆதரிக்கும் முழுமையான மின்சுற்றோ முக்கோணமோ அல்ல.
 iss_NO_EQUATION_FOUND || No equation was found in the text. || पाठ में कोई समीकरण नहीं मिला। || உரையில் சமன்பாடு கிடைக்கவில்லை.
-iss_AI_DRAFTED_EQUATION || AI suggested the equation. Check that it matches the problem. || समीकरण AI ने सुझाया है। देखें कि प्रश्न से मेल खाता है। || சமன்பாட்டை AI பரிந்துரைத்தது. கணக்குடன் பொருந்துகிறதா எனப் பாருங்கள்.
-iss_AI_FAILED || AI help was not available, so fixed rules were used. || AI मदद नहीं मिली, इसलिए तय नियम इस्तेमाल हुए। || AI உதவி கிடைக்கவில்லை; நிலையான விதிகள் பயன்பட்டன.
-iss_OTHER || Check this against the original. || इसे मूल से मिलाएँ। || மூலத்துடன் ஒப்பிட்டுப் பாருங்கள்.
+iss_AI_FAILED || AI help was not available. || AI मदद नहीं मिली। || AI உதவி கிடைக்கவில்லை.
 photo_h || Photograph a question || प्रश्न की फ़ोटो लें || கேள்வியைப் படம் எடு
 photo_p || Take a photo of a printed maths question. The app reads it aloud, checks it with you, and opens it for you to solve. || छपे हुए गणित के प्रश्न की फ़ोटो लें। ऐप उसे पढ़कर सुनाएगा, आपके साथ जाँचेगा और हल करने के लिए खोलेगा। || அச்சிட்ட கணிதக் கேள்வியைப் படம் எடுங்கள். செயலி அதை வாசித்து, உங்களுடன் சரிபார்த்து, தீர்க்கத் திறக்கும்.
 photo_tips || Hold the phone flat, about 30 centimetres above the page, in good light. || फ़ोन को अच्छी रोशनी में पेज से लगभग 30 सेंटीमीटर ऊपर सीधा रखें। || நல்ல வெளிச்சத்தில், பக்கத்திற்கு மேல் சுமார் 30 சென்டிமீட்டர் உயரத்தில் தொலைபேசியைச் சமமாகப் பிடியுங்கள்.
@@ -323,7 +223,7 @@ photo_take || Take a photo || फ़ोटो लें || படம் எட�
 photo_file || Or choose a photo you already have || या पहले से मौजूद फ़ोटो चुनें || அல்லது உங்களிடம் உள்ள படத்தைத் தேர்ந்தெடு
 photo_ok || The photo looks clear enough to read. || फ़ोटो पढ़ने लायक साफ़ लगती है। || படம் வாசிக்கப் போதுமான தெளிவாக உள்ளது.
 photo_dark || The photo is too dark. Find more light and take it again. || फ़ोटो बहुत अँधेरी है। ज़्यादा रोशनी में फिर लें। || படம் மிக இருட்டாக உள்ளது. அதிக வெளிச்சத்தில் மீண்டும் எடுங்கள்.
-photo_blank || No print was found in the photo. Check that the camera faces the page. || फ़ोटो में कोई छपाई नहीं मिली। देखें कि कैमरा पेज की ओर है। || படத்தில் அச்சு எதுவும் இல்லை. கேமரா பக்கத்தை நோக்கி உள்ளதா எனப் பாருங்கள்.
+photo_blank || Little or no print was found in the photo. Check that the camera faces the page, or move closer. || फ़ोटो में बहुत कम या कोई छपाई नहीं मिली। देखें कि कैमरा पेज की ओर है, या पास से लें। || படத்தில் அச்சு மிகக் குறைவு அல்லது இல்லை. கேமரா பக்கத்தை நோக்கி உள்ளதா எனப் பாருங்கள், அல்லது அருகில் எடுக்கவும்.
 photo_blur || The photo looks blurred. Hold still and take it again. || फ़ोटो धुंधली लगती है। हाथ स्थिर रखकर फिर लें। || படம் மங்கலாக உள்ளது. அசையாமல் பிடித்து மீண்டும் எடுங்கள்.
 photo_edge || Print touches this edge, so part may be missing: {side}. || छपाई इस किनारे को छू रही है, कुछ हिस्सा छूट सकता है: {side}। || அச்சு இந்த விளிம்பைத் தொடுகிறது, ஒரு பகுதி விடுபட்டிருக்கலாம்: {side}.
 side_left || left || बायाँ || இடது
@@ -352,3 +252,135 @@ photo_off || Reading photos needs the internet and an AI key on the server. You 
 photo_type || Type the question || प्रश्न लिखें || கேள்வியைத் தட்டச்சு செய்
 err_NO_AI || AI reading is not set up on this server. || इस सर्वर पर AI से पढ़ना चालू नहीं है। || இந்தச் சேவையகத்தில் AI வாசிப்பு அமைக்கப்படவில்லை.
 err_PHOTO_FAILED || The photo could not be read just now. Try again in a minute. || फ़ोटो अभी नहीं पढ़ी जा सकी। एक मिनट में फिर कोशिश करें। || படத்தை இப்போது வாசிக்க முடியவில்லை. ஒரு நிமிடத்தில் மீண்டும் முயலுங்கள்.
+current || The line you are on || आप इस पंक्ति पर हैं || நீங்கள் இருக்கும் வரி
+help_line || Hear the line you are on || अपनी मौजूदा पंक्ति सुनें || இப்போதைய வரியைக் கேள்
+lib_other || Problems in other languages || दूसरी भाषाओं के प्रश्न || பிற மொழிகளில் கணக்குகள்
+imp_scope || SvaraGanit works on one equation with one unknown and one answer, such as 2x + 6 = 18. || स्वरगणित एक अज्ञात और एक उत्तर वाले एक समीकरण पर काम करता है, जैसे 2x + 6 = 18। || ஒரே ஒரு தெரியாததும் ஒரே விடையும் உள்ள ஒரு சமன்பாட்டில் ஸ்வரகணித் வேலை செய்யும்; எடுத்துக்காட்டு: 2x + 6 = 18.
+photo_votes || {n} of 3 readings || 3 में से {n} बार || 3 வாசிப்புகளில் {n}
+err_TWO_UNKNOWNS || This question has more than one unknown. SvaraGanit cannot finish it yet. If these are separate questions, enter one at a time. || इस प्रश्न में एक से ज़्यादा अज्ञात हैं। स्वरगणित इसे अभी पूरा नहीं कर सकता। अगर ये अलग प्रश्न हैं, तो एक बार में एक लिखें। || இந்தக் கேள்வியில் ஒன்றுக்கு மேற்பட்ட தெரியாதவை உள்ளன. ஸ்வரகணித் இதை இன்னும் முடிக்க முடியாது. இவை தனித்தனிக் கேள்விகள் என்றால், ஒவ்வொன்றாக உள்ளிடுங்கள்.
+err_NOT_LINEAR || This equation can have more than one answer, for example because of a square. SvaraGanit cannot check that kind yet. || इस समीकरण के एक से ज़्यादा उत्तर हो सकते हैं, जैसे वर्ग होने पर। स्वरगणित ऐसे समीकरण अभी नहीं जाँच सकता। || இந்தச் சமன்பாட்டிற்கு ஒன்றுக்கு மேற்பட்ட விடைகள் இருக்கலாம், எடுத்துக்காட்டாக வர்க்கம் இருந்தால். ஸ்வரகணித் இதை இன்னும் சரிபார்க்க முடியாது.
+err_NO_SINGLE_ANSWER || This equation does not have one single answer. Check that it was copied correctly. || इस समीकरण का कोई एक उत्तर नहीं है। देखें कि यह सही लिखा गया है। || இந்தச் சமன்பாட்டிற்கு ஒரே ஒரு விடை இல்லை. சரியாக எழுதப்பட்டுள்ளதா எனப் பாருங்கள்.
+nav_photo || Photograph a question || फ़ोटो लें || படம் எடு
+mode_exam_slate || Without help || बिना मदद || உதவியின்றி
+home_old || From an earlier version || पुराने संस्करण से || முந்தைய பதிப்பிலிருந்து
+home_old_p || You can read and save this work, but not continue it. || आप यह काम पढ़ और सहेज सकते हैं, पर आगे नहीं बढ़ा सकते। || இந்த வேலையைப் படிக்கலாம், சேமிக்கலாம்; தொடர முடியாது.
+
+# Class: teacher and student
+nav_class || Class || कक्षा || வகுப்பு
+cls_h || Class || कक्षा || வகுப்பு
+cls_student || I have a code from my teacher || मेरे पास शिक्षक का कोड है || ஆசிரியர் தந்த குறியீடு என்னிடம் உள்ளது
+cls_code || Code || कोड || குறியீடு
+cls_code_help || 8 letters and numbers. Spaces and capital letters do not matter. || 8 अक्षर और अंक। खाली जगह और बड़े-छोटे अक्षर से फ़र्क नहीं पड़ता। || 8 எழுத்துகளும் எண்களும். இடைவெளியும் பெரிய எழுத்தும் முக்கியமில்லை.
+cls_open || Open the question || प्रश्न खोलें || கேள்வியைத் திற
+cls_teacher || I am a teacher || मैं शिक्षक हूँ || நான் ஆசிரியர்
+cls_teacher_p || Send a question, read every line your student writes, and comment on any line. || प्रश्न भेजें, विद्यार्थी की हर पंक्ति पढ़ें, और किसी भी पंक्ति पर टिप्पणी लिखें। || கேள்வி அனுப்பவும், மாணவர் எழுதும் ஒவ்வொரு வரியையும் படிக்கவும், எந்த வரியிலும் கருத்து எழுதவும்.
+tch_h || For teachers || शिक्षकों के लिए || ஆசிரியர்களுக்கு
+tch_new || New question || नया प्रश्न || புதிய கேள்வி
+tch_kind || Kind of question || प्रश्न का प्रकार || கேள்வியின் வகை
+tch_eq || Equation || समीकरण || சமன்பாடு
+tch_chem || Chemical equation to balance || संतुलित करने के लिए रासायनिक समीकरण || சமப்படுத்த வேண்டிய வேதிச் சமன்பாடு
+tch_q_help || One equation with one unknown, with or without words: Solve 2x + 3 = 11. Or one chemical equation: H2 + O2 -> H2O. || एक अज्ञात वाला एक समीकरण, शब्दों के साथ या बिना: हल करें 2x + 3 = 11। या एक रासायनिक समीकरण: H2 + O2 -> H2O। || ஒரு தெரியாத மதிப்புள்ள ஒரு சமன்பாடு, சொற்களுடன் அல்லது இல்லாமல்: தீர்க்கவும் 2x + 3 = 11. அல்லது ஒரு வேதிச் சமன்பாடு: H2 + O2 -> H2O.
+tch_make || Create a code || कोड बनाएँ || குறியீட்டை உருவாக்கு
+tch_ready || The question is ready. || प्रश्न तैयार है। || கேள்வி தயார்.
+tch_give || Give your students this code or this link. || विद्यार्थियों को यह कोड या यह लिंक दें। || மாணவர்களுக்கு இந்தக் குறியீட்டை அல்லது இணைப்பைக் கொடுக்கவும்.
+tch_link || Link for students || विद्यार्थियों के लिए लिंक || மாணவர்களுக்கான இணைப்பு
+tch_copy || Copy the link || लिंक कॉपी करें || இணைப்பை நகலெடு
+tch_copied || Link copied. || लिंक कॉपी हुआ। || இணைப்பு நகலெடுக்கப்பட்டது.
+tch_local || This server runs on this computer only, so the link will not open on other devices. || यह सर्वर केवल इसी कंप्यूटर पर चल रहा है, इसलिए लिंक दूसरे उपकरणों पर नहीं खुलेगा। || இந்தச் சேவையகம் இந்தக் கணினியில் மட்டுமே இயங்குகிறது. எனவே இணைப்பு பிற சாதனங்களில் திறக்காது.
+tch_mine || Your questions || आपके प्रश्न || உங்கள் கேள்விகள்
+tch_none || You have not sent a question yet. || आपने अभी कोई प्रश्न नहीं भेजा है। || நீங்கள் இன்னும் கேள்வி எதுவும் அனுப்பவில்லை.
+tch_row || Code {code}. Answers: {n} || कोड {code}। उत्तर: {n} || குறியீடு {code}. விடைகள்: {n}
+tch_open || Read answers || उत्तर पढ़ें || விடைகளைப் படி
+tch_private || Answers open only in this browser, with this profile. Do not clear its data while you need them. || उत्तर केवल इसी ब्राउज़र में, इसी प्रोफ़ाइल से खुलते हैं। जब तक ज़रूरत हो, इसका डेटा न मिटाएँ। || விடைகள் இந்த உலாவியில், இந்தச் சுயவிவரத்தில் மட்டுமே திறக்கும். தேவைப்படும் வரை இதன் தரவை அழிக்க வேண்டாம்.
+tch_delete || Delete this question || यह प्रश्न मिटाएँ || இந்தக் கேள்வியை நீக்கு
+tch_delete_q || Delete this question, every answer and every comment? This cannot be undone. || यह प्रश्न, सभी उत्तर और सभी टिप्पणियाँ मिटाएँ? इसे वापस नहीं लाया जा सकता। || இந்தக் கேள்வி, எல்லா விடைகள், எல்லாக் கருத்துகளையும் நீக்கவா? இதை மீட்க முடியாது.
+tch_delete_yes || Yes, delete || हाँ, मिटाएँ || ஆம், நீக்கு
+tch_deleted || Deleted. || मिटा दिया। || நீக்கப்பட்டது.
+ans_none || No answers yet. || अभी कोई उत्तर नहीं आया। || இன்னும் விடைகள் வரவில்லை.
+ans_refresh || Check for new answers || नए उत्तर देखें || புதிய விடைகளைப் பார்
+ans_n || Answers: {n} || उत्तर: {n} || விடைகள்: {n}
+ans_solved || Solved || हल हो गया || தீர்க்கப்பட்டது
+ans_open || Not finished || अधूरा || முடியவில்லை
+ans_sent || Sent {when} || भेजा गया: {when} || அனுப்பியது: {when}
+ans_typed || Typed as {x} || ऐसे लिखा गया: {x} || தட்டச்சு செய்தது: {x}
+ans_slip || Possible typing slip: one key away from a line that follows. || शायद टाइप की चूक: एक कुंजी बदलने से पंक्ति सही हो जाती। || தட்டச்சுப் பிழையாக இருக்கலாம்: ஒரு விசை மாறினால் வரி பொருந்தும்.
+ans_comment || Comment on line {n} || पंक्ति {n} पर टिप्पणी || வரி {n} பற்றிய கருத்து
+ans_comment_all || Comment on all the work || पूरे काम पर टिप्पणी || முழு வேலை பற்றிய கருத்து
+ans_save || Save comment || टिप्पणी सहेजें || கருத்தைச் சேமி
+ans_saved || Saved. The student will hear it on that line. || सहेजी गई। विद्यार्थी इसे उसी पंक्ति पर सुनेंगे। || சேமிக்கப்பட்டது. மாணவர் அதை அந்த வரியிலேயே கேட்பார்.
+task_h || A question from your teacher || आपके शिक्षक का प्रश्न || உங்கள் ஆசிரியரின் கேள்வி
+task_p || Solve it here. Nothing reaches your teacher until you choose to send it. || इसे यहीं हल करें। जब तक आप न भेजें, शिक्षक तक कुछ नहीं पहुँचता। || இங்கேயே தீர்க்கவும். நீங்கள் அனுப்பும் வரை ஆசிரியருக்கு எதுவும் செல்லாது.
+hand_h || Send to my teacher || शिक्षक को भेजें || ஆசிரியருக்கு அனுப்பு
+hand_p || Your teacher will see this name and every line, including lines you undid. || शिक्षक यह नाम और हर पंक्ति देखेंगे, वे भी जो आपने वापस लीं। || ஆசிரியர் இந்தப் பெயரையும் ஒவ்வொரு வரியையும் பார்ப்பார், நீங்கள் நீக்கியவை உட்பட.
+hand_name || Your name for the teacher || शिक्षक के लिए आपका नाम || ஆசிரியருக்கான உங்கள் பெயர்
+hand_go || Send now || अभी भेजें || இப்போது அனுப்பு
+hand_back || Go back to my work || अपने काम पर लौटें || என் பணிக்குத் திரும்பு
+hand_check || Check before you send || भेजने से पहले जाँचें || அனுப்பும் முன் சரிபார்க்கவும்
+hand_slip || Line {n} does not follow, but it is one key away from a line that does. Check your typing: {x} || पंक्ति {n} सही नहीं है, पर एक कुंजी बदलने से सही हो जाएगी। अपना लिखा जाँचें: {x} || வரி {n} பொருந்தவில்லை, ஆனால் ஒரு விசை மாறினால் பொருந்தும். தட்டச்சைச் சரிபார்க்கவும்: {x}
+hand_bad || Line {n} does not follow: {x} || पंक्ति {n} सही नहीं है: {x} || வரி {n} பொருந்தவில்லை: {x}
+hand_found || Lines to check: {n} || जाँचने योग्य पंक्तियाँ: {n} || சரிபார்க்க வேண்டிய வரிகள்: {n}
+hand_sent || Sent to your teacher. You can still add lines and send again. || शिक्षक को भेज दिया। आप अब भी पंक्तियाँ जोड़कर फिर भेज सकते हैं। || ஆசிரியருக்கு அனுப்பப்பட்டது. இன்னும் வரிகள் சேர்த்து மீண்டும் அனுப்பலாம்.
+hand_was || Sent to your teacher. || शिक्षक को भेजा गया। || ஆசிரியருக்கு அனுப்பப்பட்டது.
+hand_more || You have added lines since you sent it. || भेजने के बाद आपने पंक्तियाँ जोड़ी हैं। || அனுப்பிய பிறகு வரிகள் சேர்த்துள்ளீர்கள்.
+com_h || Comments from your teacher: {n} || शिक्षक की टिप्पणियाँ: {n} || ஆசிரியரின் கருத்துகள்: {n}
+com_go || Go to line {n} || पंक्ति {n} पर जाएँ || வரி {n} க்குச் செல்
+com_line || Teacher: {x} || शिक्षक: {x} || ஆசிரியர்: {x}
+com_all || About all your work: {x} || पूरे काम के बारे में: {x} || முழு வேலை பற்றி: {x}
+
+# The balance you can hear
+bal_h || Hear the balance || संतुलन सुनें || சமநிலையைக் கேள்
+bal_p || Change one side and the sound tips. Do the same to the other side and it settles. || एक पक्ष बदलें तो ध्वनि झुकती है। दूसरे पक्ष में भी वही करें तो वह बराबर हो जाती है। || ஒரு பக்கத்தை மாற்றினால் ஒலி சாயும். மறு பக்கத்திலும் அதையே செய்தால் சமநிலை ஆகும்.
+bal_how || You hear the left side, the right side, then both. Same note: level. Different notes: tipped, and the lower note is the heavier side. With headphones, each side is in its own ear. || पहले बायाँ पक्ष, फिर दायाँ, फिर दोनों सुनाई देते हैं। एक ही सुर: बराबर। अलग सुर: झुका हुआ, और नीचा सुर भारी पक्ष है। हेडफ़ोन में हर पक्ष अपने कान में सुनाई देता है। || முதலில் இடது பக்கம், பிறகு வலது, பிறகு இரண்டும் கேட்கும். ஒரே சுரம்: சமநிலை. வேறு சுரங்கள்: சாய்ந்துள்ளது, தாழ்ந்த சுரமே கனமான பக்கம். காதணி ஒலிபெருக்கியில் ஒவ்வொரு பக்கமும் அதன் காதில் கேட்கும்.
+bal_key || What the sounds mean || ध्वनियों का अर्थ || ஒலிகளின் பொருள்
+bal_where || Which side? || कौन-सा पक्ष? || எந்தப் பக்கம்?
+bal_left || Left side only || केवल बायाँ पक्ष || இடது பக்கம் மட்டும்
+bal_right || Right side only || केवल दायाँ पक्ष || வலது பக்கம் மட்டும்
+bal_both || Both sides || दोनों पक्ष || இரு பக்கமும்
+bal_op || What to do || क्या करना है || என்ன செய்ய வேண்டும்
+bal_add || Add || जोड़ें || கூட்டு
+bal_sub || Take away || घटाएँ || கழி
+bal_mul || Multiply by || गुणा करें || பெருக்கு
+bal_div || Divide by || भाग दें || வகு
+bal_try || Try it || आज़माएँ || முயன்று பார்
+bal_again || Hear it again || फिर सुनें || மீண்டும் கேள்
+bal_reset || Back to my line || मेरी पंक्ति पर लौटें || என் வரிக்குத் திரும்பு
+bal_use || Write this as my next line || इसे अगली पंक्ति के रूप में लिखें || இதை அடுத்த வரியாக எழுது
+bal_level || Level. || बराबर। || சமநிலை.
+bal_heavy_l || Tipped. The left side is heavier. || झुका हुआ। बायाँ पक्ष भारी है। || சாய்ந்துள்ளது. இடது பக்கம் கனமானது.
+bal_heavy_r || Tipped. The right side is heavier. || झुका हुआ। दायाँ पक्ष भारी है। || சாய்ந்துள்ளது. வலது பக்கம் கனமானது.
+bal_sides || Left side: {l}. Right side: {r}. || बायाँ पक्ष: {l}। दायाँ पक्ष: {r}। || இடது பக்கம்: {l}. வலது பக்கம்: {r}.
+bal_can || You can write this as your next line. || इसे आप अगली पंक्ति के रूप में लिख सकते हैं। || இதை அடுத்த வரியாக எழுதலாம்.
+bal_tones || Play sounds || ध्वनि बजाएँ || ஒலிகளை இயக்கு
+bal_none || This problem cannot be weighed. || इस प्रश्न को तौला नहीं जा सकता। || இந்தக் கணக்கை எடைபோட முடியாது.
+
+# Chemical equations
+chem_h || Balance a chemical equation || रासायनिक समीकरण संतुलित करें || வேதிச் சமன்பாட்டைச் சமப்படுத்து
+chem_p || Put numbers in front until every element has the same count on both sides. || आगे संख्याएँ रखें, जब तक हर तत्व दोनों ओर बराबर न हो जाए। || ஒவ்வொரு தனிமமும் இரு பக்கமும் ஒரே எண்ணிக்கையில் வரும் வரை முன்னால் எண்களை இடவும்.
+chem_pick || Choose one || एक चुनें || ஒன்றைத் தேர்ந்தெடு
+chem_own || Or type your own || या अपना लिखें || அல்லது உங்களுடையதைத் தட்டச்சு செய்யவும்
+chem_own_help || For example N2 + H2 -> NH3. Capital letters matter. Numbers in front are removed. || जैसे N2 + H2 -> NH3। बड़े अक्षर मायने रखते हैं। आगे की संख्याएँ हटा दी जाती हैं। || எடுத்துக்காட்டு: N2 + H2 -> NH3. பெரிய எழுத்துகள் முக்கியம். முன்னால் உள்ள எண்கள் நீக்கப்படும்.
+chem_num || How many {x} || {x} कितने || {x} எத்தனை
+chem_check || Check and hear || जाँचें और सुनें || சரிபார்த்துக் கேள்
+chem_counts || Atoms on each side || हर ओर के परमाणु || ஒவ்வொரு பக்கத்திலும் உள்ள அணுக்கள்
+chem_el || Element || तत्व || தனிமம்
+chem_l || Left || बाएँ || இடது
+chem_r || Right || दाएँ || வலது
+chem_state || Balance || संतुलन || சமநிலை
+chem_same || Level || बराबर || சமம்
+chem_more_l || More on the left || बाईं ओर ज़्यादा || இடது பக்கம் அதிகம்
+chem_more_r || More on the right || दाईं ओर ज़्यादा || வலது பக்கம் அதிகம்
+chem_say || {e}: {l} left, {r} right || {e}: बाएँ {l}, दाएँ {r} || {e}: இடது {l}, வலது {r}
+chem_balanced || Balanced. Every element matches. || संतुलित। हर तत्व बराबर है। || சமநிலை. எல்லாத் தனிமங்களும் பொருந்துகின்றன.
+chem_not_lowest || Every element matches, but these numbers can be made smaller. || हर तत्व बराबर है, पर ये संख्याएँ छोटी की जा सकती हैं। || எல்லாத் தனிமங்களும் பொருந்துகின்றன. ஆனால் இந்த எண்களைச் சிறிதாக்கலாம்.
+chem_unbalanced || Not balanced yet. || अभी संतुलित नहीं। || இன்னும் சமநிலை இல்லை.
+chem_tries || Your tries || आपके प्रयास || உங்கள் முயற்சிகள்
+chem_gives || gives || से बनता है || தருகிறது
+err_CHEM_ARROW || Write one arrow between the two sides, like this: -> || दोनों ओर के बीच एक तीर लिखें, ऐसे: -> || இரு பக்கங்களுக்கு இடையே ஓர் அம்பை இவ்வாறு எழுதவும்: ->
+err_CHEM_EMPTY || Something is missing beside a plus sign or the arrow. || जोड़ के चिह्न या तीर के पास कुछ छूट गया है। || கூட்டல் குறி அல்லது அம்பின் அருகே ஏதோ விடுபட்டுள்ளது.
+err_CHEM_SYNTAX || “{detail}” is not a chemical formula. Check capital letters and brackets. || “{detail}” रासायनिक सूत्र नहीं है। बड़े अक्षर और कोष्ठक जाँचें। || “{detail}” வேதி வாய்பாடு அல்ல. பெரிய எழுத்துகளையும் அடைப்புக்குறிகளையும் சரிபார்க்கவும்.
+err_CHEM_ELEMENT || There is no element “{detail}”. Check capital letters. || “{detail}” नाम का कोई तत्व नहीं है। बड़े अक्षर जाँचें। || “{detail}” என்ற தனிமம் இல்லை. பெரிய எழுத்துகளைச் சரிபார்க்கவும்.
+err_CHEM_NUMBER || Each number must be a whole number from 1 to 99. || हर संख्या 1 से 99 तक की पूर्ण संख्या होनी चाहिए। || ஒவ்வொரு எண்ணும் 1 முதல் 99 வரையிலான முழு எண்ணாக இருக்க வேண்டும்.
+err_CHEM_NOT_BALANCEABLE || This cannot be balanced in exactly one way. Check that every substance is there. || इसे ठीक एक तरीके से संतुलित नहीं किया जा सकता। देखें कि हर पदार्थ लिखा है। || இதை ஒரே ஒரு வழியில் சமப்படுத்த முடியாது. எல்லாப் பொருள்களும் உள்ளனவா என்று பார்க்கவும்.
+err_NO_TASK || No question has this code. Check the code, or ask your teacher whether it was deleted. || इस कोड का कोई प्रश्न नहीं है। कोड जाँचें, या शिक्षक से पूछें कि क्या वह मिटा दिया गया। || இந்தக் குறியீட்டில் கேள்வி இல்லை. குறியீட்டைச் சரிபார்க்கவும், அல்லது அது நீக்கப்பட்டதா என ஆசிரியரிடம் கேட்கவும்.
+err_NO_EQUATION || No equation was found. Write it with an equals sign, for example 2x + 3 = 11. || कोई समीकरण नहीं मिला। बराबर के चिह्न के साथ लिखें, जैसे 2x + 3 = 11। || சமன்பாடு கிடைக்கவில்லை. சமக்குறியுடன் எழுதவும், எடுத்துக்காட்டு: 2x + 3 = 11.
+err_TOO_MANY || The limit has been reached. Delete an old question first. || सीमा पूरी हो गई है। पहले कोई पुराना प्रश्न मिटाएँ। || வரம்பு எட்டப்பட்டது. முதலில் பழைய கேள்வி ஒன்றை நீக்கவும்.

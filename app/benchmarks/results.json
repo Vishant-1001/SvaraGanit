@@ -22,15 +22,15 @@
   },
   "speech_load": {
     "what": "estimated syllables per step over every worked-example step in the bundled problems",
-    "steps": 34,
-    "full_line_mean": 12.2,
-    "change_only_mean": 9.7,
-    "change_only_within_16": "34/34",
-    "change_only_max": 16
+    "steps": 51,
+    "full_line_mean": 8.8,
+    "change_only_mean": 8.1,
+    "change_only_within_16": "50/51",
+    "change_only_max": 18
   },
   "latency_ms": {
-    "median": 2.69,
-    "max": 39.5,
+    "median": 2.52,
+    "max": 32.95,
     "samples": 16
   },
   "items": [

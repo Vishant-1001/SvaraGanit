@@ -694,8 +694,8 @@ def _short_descriptions(prev: Node, nxt: Node, locale: LocaleCode) -> List[str]:
 def compute_concise_step_diff(prev_ast: SvaraASTNode, next_ast: SvaraASTNode, locale: LocaleCode = LocaleCode.HI, max_syllables: int = 16) -> Tuple[str, int]:
     """Concise change announcement from the lowest changed subtree.
 
-    The syllable budget is met by climbing down to the change, then by describing the move, and only then by folding named chunks.
-    Content is never truncated: if the shortest faithful phrase is longer than the budget it is spoken in full.
+    The syllable budget is met by climbing down to the change, then by describing the move.
+    Maths is never replaced by a placeholder: if the shortest faithful phrase is longer than the budget it is spoken in full.
     """
     lang = locale.value
     v = VOCAB[lang]
@@ -703,22 +703,16 @@ def compute_concise_step_diff(prev_ast: SvaraASTNode, next_ast: SvaraASTNode, lo
         return v["step_recorded"], estimate_syllables(v["step_recorded"], lang)
     target, path = lowest_changed_node(prev_ast, next_ast)
 
-    def phrase(t: Node, p: List[str], fold: bool) -> str:
+    def phrase(t: Node, p: List[str]) -> str:
         where = ", ".join(f"{v['term']} {x.split()[1]}" if x.startswith("term") else v[x] for x in p)
-        body = verbalize_ast(t, locale, fold)
+        body = verbalize_ast(t, locale, False)
         return f"{where} {v['changed_to']}: {body}" if where else body
 
-    options = [phrase(target, path, False)]
+    options = [phrase(target, path)]
     if len(path) > 1:  # naming the whole side can be shorter than naming a deep position
-        options.append(phrase(next_ast.children[0 if path[0] == "left" else 1], path[:1], False))
+        options.append(phrase(next_ast.children[0 if path[0] == "left" else 1], path[:1]))
     options.append(verbalize_ast(next_ast, locale, False))
     best = min(options, key=lambda s: estimate_syllables(s, lang))
     if estimate_syllables(best, lang) > max_syllables:
         best = min([best, *_short_descriptions(prev_ast, next_ast, locale)], key=lambda s: estimate_syllables(s, lang))
-    if estimate_syllables(best, lang) > max_syllables:
-        folded = phrase(target, path, True)
-        if target.chunk_label and not path:
-            folded = verbalize_ast(target, locale, True)
-        if estimate_syllables(folded, lang) < estimate_syllables(best, lang):
-            best = folded
     return best, estimate_syllables(best, lang)

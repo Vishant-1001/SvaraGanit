@@ -1,15 +1,17 @@
-/* The derivation workspace: explorer on one side, ledger and actions on the other. */
+/* Where the learner works: the question, the line they are on with everything they can do to it, then all their lines. */
 import * as K from './kernel.js';
 import * as db from './store.js';
 import * as net from './net.js';
 import { h, t, announce, quiet, radio, picked, field, errorText, earcon, mathEl } from './ui.js';
-import { maths, nice, figure, tableTool, ledger, tierChip, issueList } from './shared.js';
+import { maths, nice, ledger, readOnly, toneBox, toSend, slipsIn } from './shared.js';
+import { play, tilt, stop, beam } from './balance.js';
+import { bridge } from './handin.js';
 
 const TAG = { en: 'en-IN', hi: 'hi-IN', ta: 'ta-IN' };
-export async function newSession(ctx, pack, mode, stage) {
+export async function newSession(ctx, pack, mode, stage, extra = {}) {
   const id = `s-${db.token().slice(0, 20)}`, s = new K.Session({ pack, mode, stage, session_id: id });
   const key = `${ctx.profile.id}/${id}`;
-  await db.saveSession({ key, profile: ctx.profile.id, sync: 'pending', data: s.toJSON() });
+  await db.saveSession({ key, profile: ctx.profile.id, sync: 'pending', ...extra, data: s.toJSON() });
   net.syncSession(key);
   ctx.go(`work/${id}`);
 }
@@ -17,10 +19,10 @@ export async function newSession(ctx, pack, mode, stage) {
 export async function workspace(ctx, id) {
   const key = `${ctx.profile.id}/${id}`, rec = await db.session(key), lang = ctx.lang;
   if (!rec) return null;
-  if (rec.data.status !== 'open') { ctx.go(`review/${id}`, true); return 'moved'; }
+  if (rec.data.status !== 'open' || readOnly(rec.data)) { ctx.go(`review/${id}`, true); return 'moved'; }
   const s = K.Session.from(rec.data); s.lang = lang;
   const pack = s.pack, allowed = pack.allowed_symbols, givens = pack.prose_givens || {};
-  let saved = s.steps.length, raw = false, branch = s.current.assumed_branch_tag, opener = null, hintLevel = 0, recog = null;
+  let saved = s.steps.length, raw = false, opener = null, hintLevel = 0, recog = null;
   const openNodes = new Set(['root']);
   const $ = { explore: h('div', {}), ledger: h('div', {}), next: h('div', {}), panel: h('div', { id: 'panel' }), sync: h('p', { class: 'help' }), hint: h('div', {}) };
 
@@ -55,7 +57,8 @@ export async function workspace(ctx, id) {
   const rawBtn = h('button', { type: 'button', 'aria-pressed': 'false', onclick: () => { raw = !raw; rawBtn.setAttribute('aria-pressed', String(raw)); drawExplore(); drawLedger(); announce(t(raw ? 'raw_note' : 'raw_off_note')); } }, t('raw_on'));
 
   /* ---- ledger and guidance */
-  const drawLedger = () => $.ledger.replaceChildren(ledger(s, lang, { raw }));
+  const drawLedger = () => $.ledger.replaceChildren(ledger(s, lang, { raw, comments: rec.comments }));
+  const teacher = bridge(ctx, rec, { lines: () => toSend(s), check: () => slipsIn(s, lang), onComments: () => drawLedger() });
   function drawNext() {
     const bits = [];
     if (s.solved()) bits.push(h('p', { class: 'note' }, h('strong', {}, t('solved', { x: spokenPlain(s.ast(s.current)) })), ' ', pack.transfer && t('solved_next')),
@@ -63,10 +66,10 @@ export async function workspace(ctx, id) {
     else if (!s.locked && s.stage === 2 && s.current.valid !== false) bits.push(h('p', { class: 'note' }, h('strong', {}, t('next_move'), ': '), K.templateHint(s.hintCode(), lang, 1)));
     $.next.replaceChildren(...bits);
   }
-  const redraw = () => { drawExplore(); drawLedger(); drawNext(); hintLevel = 0; $.hint.replaceChildren(); undo.disabled = s.active().length < 2; };
+  const redraw = () => { drawExplore(); drawLedger(); drawNext(); hintLevel = 0; $.hint.replaceChildren(); undo.disabled = s.active().length < 2; teacher.changed(); };
 
   /* ---- panels */
-  function close(back = true) { $.panel.replaceChildren(); if (back && opener) opener.focus(); }
+  function close(back = true) { stop(); $.panel.replaceChildren(); if (back && opener) opener.focus(); }
   function open(from, title, ...kids) {
     opener = from; const p = h('section', { class: 'panel', 'aria-labelledby': 'panel-h', onkeydown: e => { if (e.key === 'Escape') { e.preventDefault(); close(); announce(t('cancelled')); } } }, h('h3', { id: 'panel-h' }, title), kids);
     $.panel.replaceChildren(p); return p;
@@ -89,8 +92,7 @@ export async function workspace(ctx, id) {
   }
   function commit(expr, prov) {
     try {
-      if (s.needsBranch() && !branch) { close(false); ctx.root.querySelector('input[name="reading"]')?.focus(); announce(errorText({ code: 'NEEDS_BRANCH' })); return; }
-      const r = s.commit(expr, s.needsBranch() ? branch : null, prov); persist().catch(lost);
+      const r = s.commit(expr, null, prov); persist().catch(lost);
       close(false); redraw(); (opener?.isConnected ? opener : typeBtn).focus();
       const n = r.step_index, x = r.diff;
       announce(r.valid === null ? t('added_plain', { n, x }) : r.valid ? `${t('added_ok', { n, x })}${s.solved() ? ` ${t('solved', { x: '' })}` : ''}` : t('added_bad', { n, hint: K.templateHint(r.code, lang, 1) }));
@@ -118,13 +120,36 @@ export async function workspace(ctx, id) {
       h('div', { class: 'row' }, h('button', { class: 'primary' }, t('preview')), cancelBtn()));
     const p = open(from, t('tile_type'), f); input.focus(); input.select();
   }
+  /* ---- the balance: try something on one side or both, and hear what it does. Weighed with the value that solves the question, which is never shown. */
+  const root = K.solution(s.ast(s.steps[0]), givens), at = root && { ...givens, [root[0]]: root[1] };
+  const weigh = side => K.constValue(K.substitute(side, at));
+  function balancePanel(from) {
+    const mine = s.ast(s.current); let eq = mine; if (!at) { announce(t('bal_none')); return; } weigh(mine.children[0]); weigh(mine.children[1]);
+    const sides = h('p', {}), pic = h('div', {}), state = h('p', { class: 'state' }), use = h('button', { type: 'button', hidden: true, onclick: () => preview(from, intent('COMMIT_EXPRESSION', K.unparse(eq))) }, t('bal_use'));
+    const lean = () => tilt(weigh(eq.children[0]), weigh(eq.children[1])), word = x => t(x ? x < 0 ? 'bal_heavy_l' : 'bal_heavy_r' : 'bal_level'), can = () => !lean() && K.unparse(eq) !== K.unparse(mine);
+    const draw = () => { const x = lean(), [l, r] = eq.children.map(c => K.verbalize(c, lang)); pic.replaceChildren(beam(x)); state.textContent = word(x); sides.replaceChildren(h('span', { class: 'sr', lang }, t('bal_sides', { l, r })), h('span', { class: 'two', 'aria-hidden': 'true' }, eq.children.map(c => mathEl(K.toMathML(c))))); };
+    const hear = async () => { const x = lean(), [l, r] = eq.children.map(c => K.verbalize(c, lang)); if (await play([x], ctx.profile.tones !== false)) announce(`${word(x)} ${t('bal_sides', { l, r })}${can() ? ` ${t('bal_can')}` : ''}`); };
+    const input = h('input', { type: 'text', class: 'maths', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' });
+    const f = h('form', { onsubmit: e => {
+      e.preventDefault(); p.querySelector('.error')?.remove();
+      try {
+        const next = K.applyIntent(eq, intent(picked(f, 'bop'), input.value.trim()), allowed, givens, true), w = picked(f, 'where');
+        const made = K.parse(K.unparse(K.N('eq', null, w === 'right' ? eq.children[0] : next.children[0], w === 'left' ? eq.children[1] : next.children[1])), allowed); made.children.forEach(weigh);
+        eq = made; draw(); use.hidden = !can(); hear();
+      } catch (x) { fail(p, x, input); }
+    } }, radio('bop', t('bal_op'), [['ADD_BOTH_SIDES', 'bal_add'], ['SUB_BOTH_SIDES', 'bal_sub'], ['MUL_BOTH_SIDES', 'bal_mul'], ['DIV_BOTH_SIDES', 'bal_div']].map(([a, k]) => [a, t(k)]), 'SUB_BOTH_SIDES'), field('operand', t('operand'), input, t('operand_help')),
+      radio('where', t('bal_where'), ['left', 'right', 'both'].map(k => [k, t(`bal_${k}`)]), 'left'), h('div', { class: 'row' }, h('button', { class: 'primary' }, t('bal_try')), h('button', { type: 'button', onclick: hear }, t('bal_again')), h('button', { type: 'button', onclick: () => { eq = mine; draw(); use.hidden = true; hear(); } }, t('bal_reset')), cancelBtn()));
+    const p = open(from, t('bal_h'), h('p', {}, t('bal_p')), pic, sides, state, f, h('div', { class: 'row' }, use), toneBox(ctx), h('details', {}, h('summary', {}, t('bal_key')), h('p', {}, t('bal_how'))));
+    draw(); p.querySelector('h3').tabIndex = -1; p.querySelector('h3').focus(); hear();
+  }
+  const balBtn = !s.locked && h('button', { type: 'button', 'aria-keyshortcuts': 'Alt+9', onclick: () => run(balBtn, b => balancePanel(b)) }, t('bal_h'), h('kbd', { 'aria-hidden': 'true' }, '\u00a0Alt 9'));
   const act = {
     addsub: b => opPanel(b, [['ADD_BOTH_SIDES', 'do_add'], ['SUB_BOTH_SIDES', 'do_sub']]), muldiv: b => opPanel(b, [['MUL_BOTH_SIDES', 'do_mul'], ['DIV_BOTH_SIDES', 'do_div']]),
     invert: b => preview(b, intent('INVERT_BOTH_SIDES')), subst: substPanel };
   const run = (b, fn) => { try { fn(b); } catch (e) { announce(errorText(e)); } };
 
   const bar = document.getElementById('tiles').content.firstElementChild.cloneNode(true); bar.setAttribute('aria-label', t('tiles_label'));
-  bar.querySelectorAll('button').forEach((b, i) => { b.dataset.title = t(`tile_${b.dataset.act}`); b.append(b.dataset.title, h('kbd', { 'aria-hidden': 'true' }, `Alt ${i + 1}`)); b.onclick = () => run(b, act[b.dataset.act]); });
+  bar.querySelectorAll('button').forEach((b, i) => { b.dataset.title = t(`tile_${b.dataset.act}`); b.append(b.dataset.title, h('kbd', { 'aria-hidden': 'true' }, `Alt ${i + 1}`)); b.onclick = () => run(b, act[b.dataset.act]); if (b.dataset.act === 'subst' && !Object.keys(givens).length) b.hidden = true; });
   const typeBtn = h('button', { type: 'button', 'aria-keyshortcuts': 'Alt+5', onclick: () => run(typeBtn, b => typePanel(b)) }, t('tile_type'), h('kbd', { 'aria-hidden': 'true' }, '\u00a0Alt 5'));
 
   /* ---- voice: silence gate, 880 Hz tone, then listen. A web page cannot know whether a screen reader is still talking. */
@@ -158,29 +183,18 @@ export async function workspace(ctx, id) {
   const hintBtn = !s.locked && h('button', { type: 'button', 'aria-keyshortcuts': 'Alt+7', onclick: () => { hintLevel = 0; hint(); } }, t('hint'));
   const undo = h('button', { type: 'button', onclick: () => { try { s.undo(); persist().catch(lost); close(false); redraw(); if (undo.disabled) typeBtn.focus(); announce(t('undone', { x: spokenPlain(s.ast(s.current)) })); } catch (e) { announce(errorText(e)); } } }, t('undo'));
   const finish = h('button', { type: 'button', onclick: () => {
-    const yes = h('button', { type: 'button', class: 'primary', 'aria-describedby': 'fin-q', onclick: async () => { try { yes.disabled = true; s.finish(); await persist(); await ctx.refreshLock(); ctx.go(`review/${id}`); announce(t('finished')); } catch (e) { lost(e); } } }, t('finish_yes'));
+    const yes = h('button', { type: 'button', class: 'primary', 'aria-describedby': 'fin-q', onclick: async () => { try { yes.disabled = true; s.finish(); await persist(); ctx.go(`review/${id}`); announce(t('finished')); } catch (e) { lost(e); } } }, t('finish_yes'));
     open(finish, t('finish'), h('p', { id: 'fin-q' }, t('finish_q')), h('div', { class: 'row' }, yes, cancelBtn())); yes.focus();
   } }, t('finish'));
 
-  /* ---- a figure that can be read two ways */
-  const readings = pack.scene?.readings?.length ? pack.scene.readings : ['as_stated'];
-  const readingBox = h('div', {});
-  function drawReading() {
-    readingBox.replaceChildren(...(s.needsBranch() ? [radio('reading', t('reading'), readings.map(x => [x, t(`br_${x}`)]), branch, t('reading_need')),
-      !s.locked && h('button', { type: 'button', onclick: async () => { pack.scene.human_confirmed = true; await persist().catch(lost); drawReading(); announce(t('teacher_ok')); typeBtn.focus(); } }, t('teacher_btn'))].filter(Boolean) : []));
-    readingBox.querySelectorAll('input').forEach(i => { i.onchange = () => { branch = i.value; }; });
-  }
-  drawReading();
-
   const known = Object.entries(givens);
-  const left = h('section', { 'aria-labelledby': 'prob-h' },
-    h('div', { class: 'sheet' }, h('h2', { id: 'prob-h' }, t('problem')), h('p', { lang: pack.locale }, pack.problem_statement || pack.title), known.length > 0 && [h('h3', {}, t('known')), h('ul', {}, known.map(([k, v]) => h('li', {}, `${nice(k)} = ${v}`)))], figure(pack), readingBox),
-    pack.data_table && h('div', { class: 'sheet' }, h('h2', {}, t('table_h')), tierChip(pack.data_table), issueList(pack.data_table.issues), tableTool(pack.data_table, lang, pack.target_symbol || allowed[0], s.locked ? null : x => typePanel(typeBtn, x), t('table_use'))));
-  const right = h('section', { 'aria-labelledby': 'led-h' }, h('h2', { id: 'led-h' }, t('ledger')), $.ledger, $.next, h('h2', {}, t('next_line')), bar,
-    h('div', { class: 'row' }, typeBtn, s.mode !== 'exam_slate' && speakBtn, hintBtn, undo, finish), s.mode !== 'exam_slate' && h('p', { class: 'help', id: 'speak-note' }, Rec ? t('speak_note') : t('speak_none')), $.hint, $.panel, $.sync, h('div', { class: 'sheet' }, h('h2', {}, t('explore')), $.explore, rawBtn));
+  const question = h('section', { class: 'sheet w-q', 'aria-labelledby': 'prob-h' }, h('h2', { id: 'prob-h' }, t('problem')), h('p', { lang: pack.locale }, pack.problem_statement || pack.title), known.length > 0 && [h('h3', {}, t('known')), h('ul', {}, known.map(([k, v]) => h('li', {}, `${nice(k)} = ${v}`)))]);
+  const now = h('section', { class: 'w-now', 'aria-labelledby': 'now-h' }, h('div', { class: 'sheet' }, h('h2', { id: 'now-h' }, t('current')), $.explore, $.next), h('h2', {}, t('next_line')), bar,
+    h('div', { class: 'row' }, typeBtn, speakBtn, hintBtn, balBtn, undo, finish), h('p', { class: 'help', id: 'speak-note' }, Rec ? t('speak_note') : t('speak_none')), $.hint, $.panel);
+  const lines = h('section', { class: 'w-all', 'aria-labelledby': 'led-h' }, h('h2', { id: 'led-h' }, t('ledger')), $.ledger, $.sync, h('p', {}, rawBtn), teacher.send);
   $.sync.textContent = t(`sync_${rec.sync}`);
   redraw();
-  const el = h('div', {}, h('h1', { tabindex: -1, lang: pack.locale }, pack.title), s.locked ? h('p', { class: 'banner' }, t(s.mode === 'exam_slate' ? 'exam_banner' : 'transfer_banner')) : h('p', { class: 'help' }, t(s.stage === 3 ? 'indep' : 'guided')), s.mode === 'exam_slate' && h('p', { class: 'help' }, t('exam_note')), h('div', { class: 'work' }, left, right));
-  const tiles = [...bar.querySelectorAll('button'), typeBtn, s.mode !== 'exam_slate' && speakBtn, hintBtn];
-  return { el, title: pack.title, keys: n => { const b = tiles[n - 1]; if (b) b.click(); return !!b; }, leave: () => recog?.abort() };
+  const el = h('div', {}, h('h1', { tabindex: -1, lang: pack.locale }, pack.title), s.locked ? h('p', { class: 'banner' }, t('transfer_banner')) : h('p', { class: 'help' }, t(rec.task ? 'task_h' : s.stage === 3 ? 'indep' : 'guided')), teacher.top, h('div', { class: 'work' }, question, now, lines));
+  const tiles = [...bar.querySelectorAll('button'), typeBtn, speakBtn, hintBtn];
+  return { el, title: pack.title, keys: n => { if (n === 8) { const i = s.current.step_index, c = rec.comments?.find(y => y.line === i); announce(`${t('line_n', { n: i })}: ${spokenPlain(s.ast(s.current))}${c ? `. ${t('com_line', { x: c.text })}` : ''}`); return true; } if (n === 9) { if (balBtn) balBtn.click(); return !!balBtn; } const b = tiles[n - 1]; if (b) b.click(); return !!b; }, leave: () => { stop(); recog?.abort(); } };
 }

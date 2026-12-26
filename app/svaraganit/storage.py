@@ -26,6 +26,14 @@ MIGRATIONS = [
     CREATE TABLE audit_events (id INTEGER PRIMARY KEY AUTOINCREMENT, session_id TEXT NOT NULL, event TEXT NOT NULL, detail TEXT, at TEXT NOT NULL,
         FOREIGN KEY (session_id) REFERENCES sessions(session_id) ON DELETE CASCADE);
     """,
+    """
+    CREATE TABLE tasks (code TEXT PRIMARY KEY, teacher_hash TEXT NOT NULL, kind TEXT NOT NULL, title TEXT NOT NULL, body_json TEXT NOT NULL, created_at TEXT NOT NULL);
+    CREATE INDEX idx_tasks_teacher ON tasks(teacher_hash);
+    CREATE TABLE handins (id TEXT PRIMARY KEY, code TEXT NOT NULL REFERENCES tasks(code) ON DELETE CASCADE, student_hash TEXT NOT NULL, session_id TEXT NOT NULL, name TEXT NOT NULL,
+        work_json TEXT NOT NULL, sent_at TEXT NOT NULL, UNIQUE (code, student_hash, session_id));
+    CREATE INDEX idx_handins_student ON handins(student_hash);
+    CREATE TABLE comments (handin_id TEXT NOT NULL REFERENCES handins(id) ON DELETE CASCADE, line INTEGER NOT NULL, text TEXT NOT NULL, at TEXT NOT NULL, PRIMARY KEY (handin_id, line));
+    """,
 ]
 _NOW = "strftime('%Y-%m-%dT%H:%M:%fZ','now')"
 
@@ -94,6 +102,8 @@ class SQLiteSessionStore:
             with self._conn:
                 n = self._conn.execute("DELETE FROM sessions WHERE owner_hash=?", (owner_hash,)).rowcount
                 self._conn.execute("DELETE FROM packs WHERE owner_hash=?", (owner_hash,))
+                self._conn.execute("DELETE FROM handins WHERE student_hash=?", (owner_hash,))
+                self._conn.execute("DELETE FROM tasks WHERE teacher_hash=?", (owner_hash,))
             self._conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
         return n
 
@@ -106,6 +116,56 @@ class SQLiteSessionStore:
         with self._lock:
             row = self._conn.execute("SELECT pack_json FROM packs WHERE pack_id=? AND owner_hash=?", (pack_id, owner_hash)).fetchone()
         return SvaraPack.model_validate_json(row[0]) if row else None
+
+    # ------------------------------------------------------------------ teacher and student
+    def _rows(self, sql: str, args: tuple, names: str) -> List[Dict[str, Any]]:
+        with self._lock:
+            return [dict(zip(names.split(), r)) for r in self._conn.execute(sql, args).fetchall()]
+
+    def save_task(self, code: str, teacher: str, kind: str, title: str, body_json: str) -> None:
+        with self._lock, self._conn:
+            self._conn.execute(f"INSERT INTO tasks VALUES (?,?,?,?,?,{_NOW})", (code, teacher, kind, title, body_json))
+
+    def task(self, code: str) -> Optional[Dict[str, Any]]:
+        r = self._rows("SELECT code, teacher_hash, kind, title, body_json, created_at FROM tasks WHERE code=?", (code,), "code teacher kind title body created_at")
+        return r[0] if r else None
+
+    def tasks_of(self, teacher: str) -> List[Dict[str, Any]]:
+        return self._rows("SELECT code, kind, title, created_at, (SELECT COUNT(*) FROM handins h WHERE h.code=t.code) FROM tasks t WHERE teacher_hash=? ORDER BY created_at DESC", (teacher,), "code kind title created_at handins")
+
+    def delete_task(self, code: str) -> None:
+        with self._lock, self._conn:
+            self._conn.execute("DELETE FROM tasks WHERE code=?", (code,))
+
+    def save_handin(self, new_id: str, code: str, student: str, session_id: str, name: str, work_json: str) -> str:
+        """Sending the same work again replaces the earlier copy and keeps the teacher's comments, whose line numbers never move."""
+        with self._lock, self._conn:
+            self._conn.execute(f"""INSERT INTO handins VALUES (?,?,?,?,?,?,{_NOW}) ON CONFLICT(code, student_hash, session_id) DO UPDATE SET name=excluded.name, work_json=excluded.work_json, sent_at=excluded.sent_at""",
+                               (new_id, code, student, session_id, name, work_json))
+            return self._conn.execute("SELECT sent_at FROM handins WHERE code=? AND student_hash=? AND session_id=?", (code, student, session_id)).fetchone()[0]
+
+    def handin_of(self, code: str, student: str, session_id: str) -> Optional[str]:
+        r = self._rows("SELECT work_json FROM handins WHERE code=? AND student_hash=? AND session_id=?", (code, student, session_id), "work")
+        return r[0]["work"] if r else None
+
+    def handin_teacher(self, handin_id: str) -> Optional[Dict[str, Any]]:
+        r = self._rows("SELECT t.teacher_hash, h.work_json FROM handins h JOIN tasks t ON t.code=h.code WHERE h.id=?", (handin_id,), "teacher work")
+        return r[0] if r else None
+
+    def handins_for(self, code: str) -> List[Dict[str, Any]]:
+        out = self._rows("SELECT id, name, work_json, sent_at FROM handins WHERE code=? ORDER BY sent_at DESC", (code,), "id name work sent_at")
+        for h in out:
+            h["comments"] = self._rows("SELECT line, text, at FROM comments WHERE handin_id=? ORDER BY line", (h["id"],), "line text at")
+        return out
+
+    def set_comment(self, handin_id: str, line: int, text: str) -> None:
+        with self._lock, self._conn:
+            self._conn.execute("DELETE FROM comments WHERE handin_id=? AND line=?", (handin_id, line))
+            if text:
+                self._conn.execute(f"INSERT INTO comments VALUES (?,?,?,{_NOW})", (handin_id, line, text))
+
+    def comments_for(self, student: str) -> List[Dict[str, Any]]:
+        return self._rows("SELECT h.session_id, c.line, c.text, c.at FROM comments c JOIN handins h ON h.id=c.handin_id WHERE h.student_hash=? ORDER BY c.line", (student,), "session_id line text at")
 
     def audit(self, session_id: str, event: str, detail: str = "") -> None:
         with self._lock, self._conn:

@@ -24,6 +24,8 @@ from . import __version__
 from .accessibility_and_exam import render_accessible_disclosure_html
 from .acr import generate_is17802_acr_report
 from .ast_engine import UnsafeExpressionError, parse_equation_to_ast
+from .chemistry import ChemistryError, Reaction
+from .classroom import MAX_HANDINS, MAX_TASKS, CommentRequest, HandInRequest, TaskRequest, check_equation, check_reaction, new_code
 from .compiler import CompileError, CompileResult, ImportRequest, compile_import
 from .concordance import verify_scene_3way_concordance, verify_scene_v5
 from .curriculum_packs import build_bundled_curriculum_packs, get_bundled_pack_map, item_as_pack, public_pack
@@ -34,6 +36,7 @@ from .genai_gateway import LIVE, OFFLINE, GenAIError, GenAIGateway
 from .models import (ASTIntent, AudioOutputMode, DataTableSpec, DomainKind, IntentAction, IS17802ConformanceReport, LocaleCode, MSEGScene, PixelTopologySummary, ProseGivens, ScaffoldStage, SvaraPack,
                      WorkspaceMode)
 from .pedagogy import advance_guidance_fading_stage, normalize_vernacular_math_utterance
+from .problems import product_problems
 from .photo import PhotoResult, read_photo
 from .session import LOCKED_MODES, DerivationSession, ExamModeLockError, SessionStateError, pack_digest
 from .speech import OutOfSymbolTableError, readback
@@ -102,6 +105,21 @@ class BodyLimit:
 app.add_middleware(BodyLimit)
 
 
+# Earlier features kept for reference and their tests. They are outside the product: see docs/SVARAGANIT_FINAL_PRODUCT_STRATEGY.md.
+_LAB = re.compile(r"^/api/(v4/|v5/(concordance/|compile$|tables/|packs/|acr$|sessions/[^/]+/(teacher-confirm|export)))")
+
+
+def lab_on() -> bool:
+    return os.environ.get("SVARA_LAB") == "1"
+
+
+@app.middleware("http")
+async def product_scope(request: Request, call_next: Any) -> Response:
+    if _LAB.match(request.url.path) and not lab_on():
+        return _err(404, "This feature is not part of SvaraGanit.", "NOT_IN_PRODUCT")
+    return await call_next(request)
+
+
 @app.middleware("http")
 async def security_headers(request: Request, call_next: Any) -> Response:
     resp = await call_next(request)
@@ -146,7 +164,7 @@ async def _h5(_: Request, e: Exception) -> JSONResponse:
     return _err(400, str(e), getattr(e, "code", "BAD_REQUEST"), getattr(e, "detail", ""))
 
 
-for _exc in (UnsafeExpressionError, CompileError, ImageError, TableError):
+for _exc in (UnsafeExpressionError, CompileError, ImageError, TableError, ChemistryError):
     app.add_exception_handler(_exc, _h5)
 
 
@@ -330,14 +348,16 @@ def api_verify_scene_v5(req: VerifySceneRequest) -> MSEGScene:
 
 @app.get("/api/v5/packs")
 def api_list_bundled_packs() -> List[dict]:
-    return [public_pack(p) for p in build_bundled_curriculum_packs()]
+    return [public_pack(p) for p in (build_bundled_curriculum_packs() if lab_on() else product_problems())]
 
 
 @app.post("/api/v5/import", response_model=CompileResult)
 def api_import(req: ImportRequest, own: Optional[str] = Depends(owner)) -> CompileResult:
     """Compile prose, a table, a diagram or an HTML page into a validated problem."""
     _no_open_assessment(own)
-    res = compile_import(req, _GENAI)
+    if not lab_on() and (req.table_text or req.svg_text or req.image_base64 or req.html_text or req.domain not in ("auto", "algebra")):
+        raise CompileError("SvaraGanit reads text and photographed questions only.", "NOT_IN_PRODUCT")
+    res = compile_import(req if lab_on() else req.model_copy(update={"domain": "algebra"}), _GENAI)
     if res.pack and own:
         store().save_pack(res.pack, own)
     return res
@@ -655,6 +675,101 @@ def api_export_session(session_id: str, own: Optional[str] = Depends(owner)) -> 
 def api_export_file(session_id: str, kind: Literal["teacher.html", "math.brf", "text.brf", "record.json"], own: Optional[str] = Depends(owner)) -> Response:
     data, media, name = export_file(_load(session_id, own), kind)
     return Response(data, media_type=media, headers={"Content-Disposition": f'attachment; filename="{name}"'})
+
+
+# ------------------------------------------------------------------------------------------- teacher and student
+def _person(own: Optional[str] = Depends(owner)) -> str:
+    if not own:
+        raise HTTPException(400, "A profile token is required.")
+    return own
+
+
+def _task(code: str, teacher: Optional[str] = None) -> dict:
+    t = store().task(re.sub(r"[\s-]", "", code).upper()[:20])
+    if not t or (teacher and t["teacher"] != teacher):  # same answer either way, so codes cannot be probed
+        raise HTTPException(404, "No question has this code.")
+    return t
+
+
+@app.post("/api/v5/class/tasks")
+def api_new_task(req: TaskRequest, me: str = Depends(_person)) -> dict:
+    """A teacher's question. It is checked now, so a student is never sent something that cannot be finished."""
+    if len(store().tasks_of(me)) >= MAX_TASKS:
+        return _err(409, "Delete an old question first.", "TOO_MANY")  # type: ignore[return-value]
+    question, code = req.question.strip(), new_code()
+    if req.kind == "reaction":
+        question = Reaction(question).text()  # without its numbers: those are the answer
+        body = json.dumps({"reaction": question, "problem_statement": question, "locale": req.locale.value})
+    else:
+        res = compile_import(ImportRequest(problem_text=question, locale=req.locale, domain="algebra"), _GENAI)
+        if not res.pack:
+            raise CompileError("No equation was found in the question.", "NO_EQUATION")
+        body = res.pack.model_copy(update={"pack_id": f"task_{code}"}).model_dump_json()
+    title = " ".join(question.split())[:80]
+    store().save_task(code, me, req.kind, title, body)
+    return {"code": code, "kind": req.kind, "title": title}
+
+
+@app.get("/api/v5/class/tasks")
+def api_my_tasks(me: str = Depends(_person)) -> List[dict]:
+    return store().tasks_of(me)
+
+
+@app.get("/api/v5/class/tasks/{code}")
+def api_open_task(code: str) -> dict:
+    """What a student sees after entering the code. Nothing here says who the teacher is."""
+    t = _task(code)
+    body = json.loads(t["body"])
+    return {"code": t["code"], "kind": t["kind"], "title": t["title"], "task": body if t["kind"] == "reaction" else public_pack(SvaraPack.model_validate(body))}
+
+
+@app.delete("/api/v5/class/tasks/{code}")
+def api_delete_task(code: str, me: str = Depends(_person)) -> dict:
+    store().delete_task(_task(code, me)["code"])
+    return {"deleted": True}
+
+
+@app.put("/api/v5/class/tasks/{code}/work")
+def api_hand_in(code: str, req: HandInRequest, me: str = Depends(_person)) -> dict:
+    t = _task(code)
+    body = json.loads(t["body"])
+    work = check_reaction(body["reaction"], req) if t["kind"] == "reaction" else check_equation(SvaraPack.model_validate(body), req)
+    with _WRITE_LOCK:
+        old = store().handin_of(t["code"], me, req.session_id)
+        if old:
+            before = json.loads(old)["lines"]
+            if [(x["kind"], x["expression"]) for x in before] != [(x["kind"], x["expression"]) for x in work["lines"][: len(before)]]:
+                raise SessionStateError("Lines already sent to the teacher cannot change.")
+        elif len(store().handins_for(t["code"])) >= MAX_HANDINS:
+            return _err(409, "This question has too many answers.", "TOO_MANY")  # type: ignore[return-value]
+        at = store().save_handin(new_code() + new_code(), t["code"], me, req.session_id, " ".join(req.name.split()) or "?", json.dumps(work, ensure_ascii=False))
+    return {"sent_at": at, "solved": work["solved"], "lines": len(work["lines"])}
+
+
+@app.get("/api/v5/class/tasks/{code}/work")
+def api_class_work(code: str, me: str = Depends(_person)) -> dict:
+    t = _task(code, me)
+    body = json.loads(t["body"])
+    return {"code": t["code"], "kind": t["kind"], "title": t["title"], "question": body["problem_statement"], "symbols": body.get("allowed_symbols"),
+            "work": [{**{k: h[k] for k in ("id", "name", "sent_at", "comments")}, **json.loads(h["work"])} for h in store().handins_for(t["code"])]}
+
+
+@app.put("/api/v5/class/work/{handin_id}/comment")
+def api_comment(handin_id: str, req: CommentRequest, me: str = Depends(_person)) -> dict:
+    h = store().handin_teacher(handin_id)
+    if not h or h["teacher"] != me:
+        raise HTTPException(404, "This work was not found.")
+    if req.line >= len(json.loads(h["work"])["lines"]):
+        raise HTTPException(422, "There is no such line.")
+    text = " ".join(req.text.split())
+    store().set_comment(handin_id, req.line, text)
+    return {"line": req.line, "text": text}
+
+
+@app.get("/api/v5/class/comments")
+def api_my_comments(me: str = Depends(_person)) -> List[dict]:
+    """Every comment on work this student sent."""
+    return store().comments_for(me)
 
 
 @app.delete("/api/v5/owner-data")

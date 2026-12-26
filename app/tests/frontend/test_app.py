@@ -1,5 +1,4 @@
-"""Learner journeys in a real browser: onboarding, keyboard-only solving, speech, tables, figures, assessment, export, wipe."""
-import json
+"""Learner journeys in a real browser: onboarding, keyboard-only solving, typing a question, speech, handing work in, erasing."""
 import re
 
 import pytest
@@ -50,7 +49,7 @@ def test_workflow_b_tamil_mistake_hint_undo_and_transfer(app):
     app.page.wait_for_selector(".ledger li.gone")
     app.type_line("2*x = 14")
     app.type_line("x = 7")
-    app.page.get_by_role("button", name="மாற்றுப் பணி").click()
+    app.page.get_by_role("button", name="புதிய கணக்கு").click()
     app.page.wait_for_selector(".banner")
     app.type_line("y/2 = 8")
     app.type_line("y = 4")
@@ -60,140 +59,6 @@ def test_workflow_b_tamil_mistake_hint_undo_and_transfer(app):
     app.page.get_by_role("button", name="என் வரிகளை இப்போது சரிபார்").click()
     assert "✓" in "".join(app.page.locator(".chip.ok").evaluate_all("e => e.map(x => getComputedStyle(x, '::before').content)"))
     assert app.page.locator(".ledger .chip.bad").count() == 1 and said
-
-
-def test_workflow_c_multi_header_table(app):
-    app.onboard()
-    app.start("ibps_en_di_table", 1)
-    cell = app.page.locator(".data td button")
-    cell.nth(0).focus()
-    label = cell.nth(0).get_attribute("aria-label")
-    assert all(x in label for x in ("Madurai", "FY 2024", "Women's groups", "120"))
-    app.page.keyboard.press("Enter")
-    app.page.keyboard.press("ArrowRight")
-    app.page.keyboard.press("ArrowRight")
-    app.page.keyboard.press("Enter")
-    assert app.page.locator(".data td button[tabindex='0']").count() == 1
-    app.page.select_option("#table-op", "percent_change")
-    app.page.get_by_role("button", name="Write the setup").click()
-    app.page.keyboard.press("Enter")
-    assert app.page.input_value("#line") == "P = ((150 - 120)/120)*100"
-    app.page.keyboard.press("Enter")
-    app.page.keyboard.press("Enter")
-    app.page.wait_for_selector(".ledger li:nth-child(2)")
-    app.type_line("P = 20")
-    assert "Does not follow" in app.chips()[-1]
-    app.type_line("P = 25")
-    assert "Follows" in app.chips()[-1]
-
-
-def test_workflow_d_ambiguous_figure(app):
-    app.onboard()
-    app.start("tier2_ambiguous_scan_01", 0)
-    assert "uncertain" in app.page.locator(".chip.warn").inner_text()
-    alt(app, 5)
-    app.page.fill("#line", "S = 4 + 12")
-    app.page.keyboard.press("Enter")
-    app.page.keyboard.press("Enter")
-    assert "First choose" in app.said() and app.page.locator(".ledger li").count() == 1
-    app.page.locator("input[name=reading]").nth(1).check()
-    app.type_line("S = 4 + 12")
-    assert "do not touch" in app.page.locator(".ledger li").last.inner_text()
-
-
-def test_import_picture_to_solution(app, tmp_path):
-    import io
-
-    from PIL import Image
-
-    from svaraganit import schematics as S
-    from svaraganit.diagrams.svg_import import render_svg
-
-    g, _ = render_svg(re.sub(r"<text.*?</text>", "", S.series_parallel()))
-    b = io.BytesIO()
-    Image.fromarray((g * 255).astype("uint8")).save(b, "PNG")
-    (tmp_path / "c.png").write_bytes(b.getvalue())
-    app.onboard()
-
-    def read(prose, path=None):
-        app.go("home")
-        app.go("import")
-        app.page.locator("input[name=kind][value=image]").check()
-        app.page.fill("#iprose", prose)
-        app.page.set_input_files("#ifile", path or tmp_path / "c.png")
-        app.page.locator("form button.primary").first.click()
-        app.page.wait_for_selector("section.sheet h2")
-        return app.page.locator("section.sheet").first.inner_text()
-
-    assert "uncertain" in read("V = 12 V. R_1 = 4, R_2 = 6 and R_3 = 12 in series")  # words and picture disagree
-    Image.new("L", (300, 200), 255).save(tmp_path / "blank.png")
-    t = read("V = 12 V", tmp_path / "blank.png")
-    assert "would not guess" in t and "checked by the app" not in t
-    t = read("V = 12 V. R_1 = 4 ohm in series with R_2 = 6 ohm and R_3 = 12 ohm in parallel")
-    assert "checked by the app" in t and "[OFFLINE-DETERMINISTIC]" in t
-    app.page.get_by_role("button", name="Save and open").click()
-    app.page.locator("ul.list button").nth(0).click()
-    app.page.wait_for_selector(".tiles")
-    app.type_line("1/R_p = 1/6 + 1/12")
-    app.type_line("R_p = 4")
-    assert app.page.locator(".chip.ok").count() >= 3
-    assert app.page.evaluate("async () => { const i = document.querySelector('img.figure'); await i.decode(); return i.naturalWidth > 100; }")
-
-
-def test_import_table_builds_first_line(app):
-    app.onboard()
-    app.go("import")
-    app.page.locator("input[name=kind][value=table]").check()
-    app.page.fill("#ipaste", "District,FY24,FY25\nMadurai,120,150\nRanchi,160,200")
-    app.page.locator("form button.primary").first.click()
-    app.page.wait_for_selector(".data")
-    app.page.locator(".data td button").nth(0).click()
-    app.page.locator(".data td button").nth(1).click()
-    app.page.select_option("#table-op", "ratio")
-    app.page.get_by_role("button", name="Write the setup").click()
-    app.page.get_by_role("button", name="Use this line").first.click()
-    app.page.locator("ul.list button").nth(0).click()
-    app.page.wait_for_selector(".tiles")
-    app.type_line("P = 4/5")
-    assert "Follows" in app.chips()[-1]
-
-
-def test_workflow_e_assessment_lock(app):
-    app.onboard()
-    app.start("tn_ta_algebra_09", 3)
-    p = app.page
-    assert p.locator("#nav").is_hidden() and p.get_by_role("button", name="Hint").count() == 0 and p.get_by_role("button", name="Speak a step").count() == 0
-    app.type_line("x = 99")
-    assert "not checked" in app.chips()[-1]
-    here = p.url
-    p.evaluate("""() => { window.__pages = []; const v = document.getElementById('view');
-      new MutationObserver(() => window.__pages.push(!!v.querySelector('.banner'))).observe(v, { childList: true }); }""")
-    for path in ("library", "settings", "import", "practice/tn_ta_algebra_09"):
-        app.go(path)
-        p.wait_for_url(here)
-    assert "Finish the assessment" in app.said()
-    pages = p.evaluate("() => window.__pages")
-    assert pages and all(pages), pages  # no other page was ever put on screen, not even briefly
-    p.reload()
-    p.wait_for_selector("html[data-ready=yes]")
-    assert p.url == here and p.locator(".ledger li").count() == 2
-    p.get_by_role("button", name="Finish").click()
-    p.keyboard.press("Enter")
-    p.wait_for_selector("text=This record is intact")
-    assert p.locator(".chip.bad, .ledger .chip.ok").count() == 0 and p.get_by_role("button", name="Check my lines now").count() == 0
-
-
-def test_tampered_local_record_is_reported(app):
-    app.onboard()
-    app.start("tn_ta_algebra_09", 1)
-    app.type_line("2*x = 14")
-    app.page.get_by_role("button", name="Finish").click()
-    app.page.keyboard.press("Enter")
-    app.page.wait_for_selector("text=This record is intact")
-    app.page.evaluate("""() => new Promise(ok => { const r = indexedDB.open('svaraganit'); r.onsuccess = () => { const t = r.result.transaction('sessions', 'readwrite'), s = t.objectStore('sessions');
-      s.getAll().onsuccess = e => { const x = e.target.result[0]; x.data.steps[1].raw_expression = '2*x = 15'; s.put(x); }; t.oncomplete = () => { r.result.close(); ok(); }; }; })""")
-    app.page.reload()
-    app.page.wait_for_selector("text=was changed after it was written")
 
 
 def test_speech_order_readback_cancel_and_failures(make_app):
@@ -238,13 +103,13 @@ def test_self_voicing_replaces_the_live_region(make_app):
 
 def test_only_one_maths_representation_is_exposed(app):
     app.onboard()
-    app.start("ncert_hi_circuit_10", 0)
+    app.start("skill_4_en", 0)
     counts = "() => ({ raw: [...document.querySelectorAll('main math')].filter(m => !m.closest('[aria-hidden=true]')).length, spoken: document.querySelectorAll('main .ledger .sr[lang], .tree').length })"
     assert app.page.evaluate(counts)["raw"] == 0
     b = app.page.locator("button[data-node]").first
     b.click()
     assert b.get_attribute("aria-expanded") == "true" and app.page.evaluate("() => document.activeElement.dataset.node")
-    app.page.get_by_role("button", name="Inspect Raw MathML").click()
+    app.page.get_by_role("button", name="Let my screen reader read the maths itself").click()
     c = app.page.evaluate(counts)
     assert c["raw"] == 2 and c["spoken"] == 0
 
@@ -259,34 +124,89 @@ def test_errors_keep_the_text_and_point_to_the_field(app):
     assert "not a symbol" in app.page.locator(".error").inner_text() and app.page.evaluate("() => document.activeElement.id") == "line"
 
 
-def test_exports_are_real_files(app):
+def ask(app, text):
+    app.go("home")
+    app.go("import")
+    app.page.fill("#iprose", text)
+    app.page.locator("form button.primary").first.click()
+    app.page.wait_for_selector("section.sheet h2, p.error")
+    return app.page.locator("main").inner_text()
+
+
+def test_typed_question_to_a_page_for_the_teacher(app):
     app.onboard()
-    app.start("ncert_hi_circuit_10", 1)
-    app.type_line("1/R_p = 1/6 + 1/12")
+    ask(app, "If 3x − 5 = 16, find x.")
+    app.page.get_by_role("button", name="Save and open").click()
+    app.page.locator("ul.list button").nth(1).click()
+    app.page.wait_for_selector(".tiles")
+    app.type_line("3x = 11")
+    app.type_line("3x = 21")
+    app.type_line("x = 7")
+    assert "Solved" in app.said()
     app.page.get_by_role("button", name="Finish").click()
     app.page.keyboard.press("Enter")
-    app.page.wait_for_selector("text=This record is intact")
-    got = {}
-    for name in ("Page for a teacher", "Maths in Nemeth", "Problem text in Bharati", "Full record", "Problem file"):
-        with app.page.expect_download() as d:
-            app.page.get_by_role("button", name=name).click()
-        got[d.value.suggested_filename] = open(d.value.path(), "rb").read()
-    assert b"<math" in got["teacher.html"] and got["math.brf"].isascii() and got["text.brf"].isascii()
-    rec = json.loads(got["record.json"])
-    assert rec["chain_valid"] and rec["steps"][1]["is_mathematically_valid"]
-    from svaraganit.exports import deserialize_pack_gzip
+    with app.page.expect_download() as d:
+        app.page.get_by_role("button", name="Page for a teacher").click()
+    html = open(d.value.path(), encoding="utf-8").read()
+    assert html.count("<math") == 4 and "find x" in html and "Does not follow" in html and "undefined" not in html
 
-    assert deserialize_pack_gzip(got["problem.svara"]).pack_id == "ncert_hi_circuit_10"
-    (app.page.context, app.go("import"))
-    app.page.locator("input[name=kind][value=svara]").check()
-    app.page.set_input_files("#ifile", {"name": "p.svara", "mimeType": "application/gzip", "buffer": got["problem.svara"]})
-    app.page.locator("form button.primary").first.click()
-    app.page.wait_for_selector("ul.list button")
-    app.go("import")
-    app.page.locator("input[name=kind][value=svara]").check()
-    app.page.set_input_files("#ifile", {"name": "p.svara", "mimeType": "application/gzip", "buffer": b"garbage"})
-    app.page.locator("form button.primary").first.click()
-    assert "not a readable" in app.page.locator(".error").inner_text()
+
+@pytest.mark.parametrize("text,why", [("Solve x + y = 10 and x - y = 4", "more than one unknown"), ("Find the roots of x^2 - 5x + 6 = 0.", "more than one answer"), ("Show that 2x + 1 = 2x + 3", "one single answer"), ("Find sin 30", "No equation was found")])
+def test_questions_it_cannot_finish_are_refused_at_the_start(app, text, why):
+    app.onboard()
+    assert why in ask(app, text)
+    assert app.page.get_by_role("button", name="Save and open").count() == (1 if "No equation" in why else 0)
+    if "No equation" in why:  # the learner's own first line meets the same rule
+        app.page.fill("#wfirst", "x^2 = 9")
+        app.page.keyboard.press("Enter")
+        assert "more than one answer" in app.page.locator("p.error:visible").inner_text()
+    app.errors = [e for e in app.errors if "status of 400" not in e]  # the refusal itself
+
+
+def test_the_current_line_comes_before_the_actions_and_can_be_heard_from_anywhere(app):
+    app.onboard()
+    app.start("skill_3_en", 1)
+    order = app.page.evaluate("""() => { const y = s => [...document.querySelectorAll('main *')].indexOf(document.querySelector(s)); return [y('#prob-h'), y('.w-now .m, .w-now math'), y('.tiles'), y('.ledger')]; }""")
+    assert order == sorted(order) and order[0] >= 0
+    app.type_line("5*x = 3*x + 10")
+    alt(app, 1)
+    app.page.keyboard.press("Tab")
+    app.page.keyboard.type("3x")
+    alt(app, 8)
+    assert app.said().startswith("Line 1:") and "equals" in app.said()
+    assert app.page.input_value("#operand") == "3x" and app.page.evaluate("() => document.activeElement.id") == "operand"  # nothing typed is lost
+
+
+def test_work_saved_by_the_wider_version_can_still_be_read_and_saved(app):
+    from svaraganit.curriculum_packs import build_bundled_curriculum_packs, public_pack
+    pack = next(public_pack(p) for p in build_bundled_curriculum_packs() if p.pack_id == "ncert_hi_circuit_10")
+    app.onboard()
+    app.start("skill_1_en", 1)
+    app.type_line("2x = 12")
+    app.page.evaluate("""async pack => { const name = (await indexedDB.databases())[0].name, o = await new Promise(r => { const q = indexedDB.open(name); q.onsuccess = () => r(q.result); });
+        const store = [...o.objectStoreNames].find(n => /session/i.test(n)), tx = o.transaction(store, 'readwrite'), s = tx.objectStore(store);
+        const row = await new Promise(r => { const q = s.getAll(); q.onsuccess = () => r(q.result[0]); });
+        for (const mode of ['guided_practice', 'exam_slate']) { const x = structuredClone(row); x.key = `${x.profile}/old-${mode}`; Object.assign(x.data, { session_id: `old-${mode}`, mode, pack }); x.data.steps[0].raw_expression = pack.initial_expression; x.data.steps[1].raw_expression = 'R_p = 4'; s.put(x); }
+        await new Promise(r => { tx.oncomplete = r; }); o.close(); }""", pack)
+    app.go("home")
+    assert app.page.locator("h2", has_text="From an earlier version").count() == 1 and app.page.get_by_role("link", name="Continue").count() == 1
+    for mode in ("guided_practice", "exam_slate"):
+        app.go(f"work/old-{mode}")
+        app.page.wait_for_selector("section.noprint")
+        assert app.page.locator(".ledger li").count() == 2 and app.page.locator(".tiles").count() == 0
+        with app.page.expect_download() as d:
+            app.page.get_by_role("button", name="Page for a teacher").click()
+        assert "<math" in open(d.value.path(), encoding="utf-8").read()
+
+
+def test_nothing_from_the_removed_features_is_left_on_screen(app):
+    app.onboard()
+    seen = ""
+    for path in ("home", "library", "import", "photo", "settings", "help", "practice/skill_1_en"):
+        app.go(path)
+        seen += app.page.locator("body").inner_text()
+    for word in ("Assessment", "Braille", "circuit", "table", "triangle", ".svara"):
+        assert word.lower() not in seen.lower(), word
 
 
 def test_guest_wipe_removes_device_and_server_data(app):

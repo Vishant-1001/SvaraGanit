@@ -15,6 +15,7 @@ from . import schematics
 from .ast_engine import parse_equation_to_ast
 from .diagrams import compile_diagram
 from .extractors import extract_prose_givens
+from .problems import product_problems
 from .models import DomainKind, LocaleCode, PracticeItem, SvaraPack, WorkedStep
 from .tables import compile_data_table
 
@@ -59,7 +60,8 @@ _PAR = ["R_p", "R_1", "R_2"]
 
 
 def build_bundled_curriculum_packs() -> List[SvaraPack]:
-    return [p.model_copy(deep=True) for p in _build()]
+    """Product problems, then the earlier table, circuit and triangle problems that only the lab features use."""
+    return [*product_problems(), *(p.model_copy(deep=True) for p in _build())]
 
 
 @lru_cache(maxsize=1)
@@ -74,12 +76,6 @@ def _build() -> Tuple[SvaraPack, ...]:
                      _item("transfer", "ncert_hi_circuit_10", "तीन प्रतिरोध R_1 = 12 ओम, R_2 = 12 ओम और R_3 = 6 ओम समानांतर क्रम में हैं। कुल प्रतिरोध R_p निकालें।", ["R_p", "R_1", "R_2", "R_3"], "1/R_p = 1/R_1 + 1/R_2 + 1/R_3",
                            {"R_1": 12, "R_2": 12, "R_3": 6}), svg=schematics.series_parallel(title="R1 श्रेणी में, R2 और R3 समानांतर")))
 
-    out.append(_pack("tn_ta_algebra_09", "வகுப்பு 9 கணிதம்: நேரியல் சமன்பாடு", "சமன்பாட்டைத் தீர்த்து x இன் மதிப்பைக் காண்க: 2*x + 4 = 18", "algebra", TA, ["x"], "2*x + 4 = 18", "x",
-                     _item("worked", "tn_ta_algebra_09", "3*x + 6 = 21 ஐத் தீர்க்கவும்.", ["x"], "3*x + 6 = 21", None, [
-                         ("3*x + 6 - 6 = 21 - 6", "x உடன் கூட்டப்பட்டுள்ள எண்ணை இரு பக்கமும் கழிக்கவும்."), ("3*x = 15", "இரு பக்கங்களையும் சுருக்கவும்."),
-                         ("x = 15/3", "x இன் குணகத்தால் இரு பக்கங்களையும் வகுக்கவும்."), ("x = 5", "சுருக்கவும்.")]),
-                     _item("transfer", "tn_ta_algebra_09", "ஒரு எண்ணின் பாதியிலிருந்து 3 ஐக் கழித்தால் 5 கிடைக்கும். அந்த எண் y ஐக் காண்க.", ["y"], "y/2 - 3 = 5")))
-
     di = ("<table><caption>SHG loans disbursed (₹ lakh)</caption><tr><th rowspan='2'>District</th><th colspan='2'>FY 2024</th><th colspan='2'>FY 2025</th></tr>"
           "<tr><th>Women's groups</th><th>Mixed groups</th><th>Women's groups</th><th>Mixed groups</th></tr>"
           "<tr><th>Madurai</th><td>120</td><td>80</td><td>150</td><td>76</td></tr><tr><th>Varanasi</th><td>200</td><td>90</td><td>260</td><td>108</td></tr><tr><th>Ranchi</th><td>160</td><td>50</td><td>200</td><td>65</td></tr></table>")
@@ -89,11 +85,6 @@ def _build() -> Tuple[SvaraPack, ...]:
                          ("P = ((65 - 50)/50)*100", "Substitute the two cell values. The earlier year is the base."), ("P = (15/50)*100", "Work out the change."), ("P = 30", "Multiply by 100 and simplify.")]),
                      _item("transfer", "ibps_en_di_table", "Mixed-group loans in Madurai fell from M_24 = 80 to M_25 = 76. Find the percentage fall F.", ["F", "M_24", "M_25"], "F = ((M_24 - M_25)/M_24)*100", {"M_24": 80, "M_25": 76}),
                      givens={"B_24": 120.0, "B_25": 150.0}, table={"title": "SHG loans disbursed (₹ lakh)", "raw_table_text": di}))
-
-    out.append(_pack("ncert_hi_algebra_09", "कक्षा 9 गणित: कोष्ठक वाला समीकरण", "समीकरण को चरणों में हल करें: 3*(x + 2) = 21", "algebra", HI, ["x"], "3*(x + 2) = 21", "x",
-                     _item("worked", "ncert_hi_algebra_09", "2*(x + 5) = 16 को हल करें।", ["x"], "2*(x + 5) = 16", None, [
-                         ("2*x + 10 = 16", "बाहर का गुणक कोष्ठक के हर पद से गुणा करें।"), ("2*x = 6", "x के साथ जुड़ी संख्या दोनों पक्षों से घटाएँ।"), ("x = 3", "x के गुणांक से दोनों पक्षों को भाग दें।")]),
-                     _item("transfer", "ncert_hi_algebra_09", "एक आयत की लंबाई n + 4 और चौड़ाई 5 है। क्षेत्रफल 60 है। n निकालें।", ["n"], "5*(n + 4) = 60")))
 
     out.append(_pack("ncert_en_triangle_09", "Class 9 geometry: angle sum of a triangle", "In triangle ABC, angle_A = 65 and angle_B = 45 degrees. Find angle_C.", "planar_geometry", EN, ["angle_A", "angle_B", "angle_C"],
                      "angle_A + angle_B + angle_C = 180", "angle_C",
@@ -122,11 +113,6 @@ def _build() -> Tuple[SvaraPack, ...]:
                          ("P = (20/400)*100", "मान रखें। कुल आवेदन आधार हैं।"), ("P = 2000/400", "अंश को गुणा करें।"), ("P = 5", "सरल करें।")]),
                      _item("transfer", "cuet_hi_di_table", "बिहार में आवेदन D = 800 से बढ़कर E = 1000 हुए। प्रतिशत वृद्धि G निकालें।", ["G", "D", "E"], "G = ((E - D)/D)*100", {"D": 800, "E": 1000}),
                      givens={"A": 1000.0, "C": 60.0}, table={"title": "राज्यवार आवेदन और चयन", "raw_table_text": ex}))
-
-    out.append(_pack("en_rational_algebra_10", "Class 10 algebra: unknown in a denominator", "Solve for x: 6/x + 1 = 4", "algebra", EN, ["x"], "6/x + 1 = 4", "x",
-                     _item("worked", "en_rational_algebra_10", "Solve 10/x + 3 = 8.", ["x"], "10/x + 3 = 8", None, [
-                         ("10/x = 5", "Subtract the same number from both sides."), ("10 = 5*x", "Multiply both sides by x. This needs x to be different from zero."), ("x = 2", "Divide both sides by the coefficient. The value is allowed because it is not zero.")]),
-                     _item("transfer", "en_rational_algebra_10", "A 60 km trip at speed s takes 1 hour less than 3 hours. Find s.", ["s"], "60/s + 1 = 3")))
 
     out.append(_pack("ta_triangle_09", "வகுப்பு 9 வடிவியல்: முக்கோணத்தின் கோணங்கள்", "முக்கோணம் PQR இல் angle_P = 50, angle_Q = 60. angle_R ஐக் காண்க.", "planar_geometry", TA, ["angle_P", "angle_Q", "angle_R"], "angle_P + angle_Q + angle_R = 180", "angle_R",
                      _item("worked", "ta_triangle_09", "angle_P = 30, angle_Q = 80 எனில் angle_R ஐக் காண்க.", ["angle_P", "angle_Q", "angle_R"], "angle_P + angle_Q + angle_R = 180", {"angle_P": 30, "angle_Q": 80}, [

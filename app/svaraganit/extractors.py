@@ -175,12 +175,12 @@ def extract_prose_givens(problem_text: str) -> ProseGivens:
 def extract_equations(problem_text: str) -> List[str]:
     """Candidate equations written in the text, longest first. Each one still has to pass the parser."""
     out: List[str] = []
-    text = re.sub(r"\b(?!angle_)(?:[A-Za-z]{3,}|[a-z]{2})\b", "\n", clean_text(problem_text))  # ordinary words separate candidates
+    text = re.sub(r"\b(?!angle_)(?:[A-Za-z]{3,}|[a-z]{2}|If|In|So|Is|An|At|By|To|Or|On|Of|We)\b", "\n", clean_text(problem_text))  # ordinary words separate candidates
     for part in re.split(r"[^A-Za-z0-9_.()\[\]+\-−×*/÷^²³= ]|\.(?=\s|$)", text):
         part = " ".join(part.split())
         if part.count("=") != 1 or not all(x.strip() for x in part.split("=")) or not re.search(r"[A-Za-z]", part):
             continue
-        if re.fullmatch(r"\w+ ?= ?-?[0-9.]+ ?[A-Za-z]?", part):  # a stated value with its unit, not an equation to solve
+        if re.fullmatch(r"[A-Za-z_]\w* ?= ?-?[0-9.]+ ?[A-Za-z]?", part, re.ASCII):  # a stated value with its unit, not an equation to solve
             continue
         if part not in out:
             out.append(part)

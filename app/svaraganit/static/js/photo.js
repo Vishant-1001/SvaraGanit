@@ -8,7 +8,7 @@ const SEND = 1600, LOOK = 600;
 
 /* Brightness, sharpness and print near the edges, from a greyscale array of 0..255. Pure, so it can be tested without a camera. */
 export function judge(g, w, h_) {
-  const sorted = Float32Array.from(g).sort(), at = q => sorted[Math.floor(q * (sorted.length - 1))], paper = at(0.9), ink = at(0.01);
+  const sorted = Float32Array.from(g).sort(), at = q => sorted[Math.floor(q * (sorted.length - 1))], paper = at(0.9), ink = at(0.0005); // one short line of print covers far less than 1% of a page
   if (paper < 70) return { verdict: 'dark', edges: [] };
   // paper level of each tile, so that a shadow across the page is not taken for print
   const T = 24, tw = Math.ceil(w / T), th = Math.ceil(h_ / T), level = new Float32Array(tw * th);
@@ -22,7 +22,7 @@ export function judge(g, w, h_) {
     if (darker(x, y, 0.65)) { n++; if (x < m) edge.left++; if (x >= w - m) edge.right++; if (y < m) edge.top++; if (y >= h_ - m) edge.bottom++; }
   }
   // heavy blur washes print out to faint smudges: that is a different problem from a page with nothing on it
-  if (n < w * h_ * 0.0008 || paper - ink < 35) return { verdict: faint > w * h_ * 0.004 ? 'blur' : 'blank', edges: [] };
+  if (n < w * h_ * 0.0002 || paper - ink < 35) return { verdict: faint > w * h_ * 0.004 ? 'blur' : 'blank', edges: [] };
   const sharp = steep / Math.max(1, grad);
   return { verdict: sharp < 0.12 ? 'blur' : 'ok', sharp, edges: Object.keys(edge).filter(k => edge[k] > m * 4) };
 }
@@ -49,8 +49,8 @@ export async function photo(ctx) {
   function judged(p) {
     const ok = p.verdict === 'ok', msg = t(`photo_${p.verdict}`), more = p.edges.length ? t('photo_edge', { side: p.edges.map(x => t(`side_${x}`)).join(', ') }) : '';
     const go = h('button', { type: 'button', class: ok ? 'primary' : '', 'aria-describedby': 'pmsg', onclick: () => read(p, go) }, t(ok ? 'photo_read' : 'photo_anyway'));
-    state.replaceChildren(h('div', { class: 'panel' }, h('div', { id: 'pmsg' }, h('p', {}, h('span', { class: `chip ${ok ? 'ok' : 'warn'}` }, msg)), more && h('p', {}, more)), p.verdict !== 'blank' && go));
-    if (p.verdict !== 'blank') go.focus(); announce(`${msg} ${more}`);
+    state.replaceChildren(h('div', { class: 'panel' }, h('div', { id: 'pmsg' }, h('p', {}, h('span', { class: `chip ${ok ? 'ok' : 'warn'}` }, msg)), more && h('p', {}, more)), go)); // the check can be wrong, so it advises and never blocks
+    go.focus(); announce(`${msg} ${more}`);
   }
   async function read(p, go) {
     const me = turn; go.disabled = true; announce(t('photo_busy')); out.replaceChildren(h('p', {}, t('photo_busy')));
@@ -69,7 +69,7 @@ export async function photo(ctx) {
       e.preventDefault(); if (spots.some(([, k]) => !picked(f, `${name}_${k}`))) { err.hidden = false; err.focus(); return; }
       const go = f.querySelector('button.primary'), body = { problem_text: text(f), locale: q.locale, use_genai: true }; go.disabled = true; announce(t('imp_busy'));
       try { show(await net.api('POST', '/import', body), body); } catch (x) { bad(x); } finally { go.disabled = false; }
-    } }, spots.map(([s, k]) => radio(`${name}_${k}`, t('photo_which', { before: before(k) }), s.options.map((o, j) => [String(j), o || t('photo_nothing')]), null)), spots.length > 0 && h('p', { class: 'help' }, t('photo_ask')), err, h('button', { class: 'primary' }, t('photo_use')));
+    } }, spots.map(([s, k]) => radio(`${name}_${k}`, t('photo_which', { before: before(k) }), s.options.map((o, j) => [String(j), (o || t('photo_nothing')) + (s.votes?.length ? `. ${t('photo_votes', { n: s.votes[j] })}` : '')]), null)), spots.length > 0 && h('p', { class: 'help' }, t('photo_ask')), err, h('button', { class: 'primary' }, t('photo_use')));
     const chip = { agreed: ['ok', 'photo_agreed'], doubts: ['warn', 'photo_doubts'], unclear: ['bad', 'photo_unclear'] }[q.status];
     return h('section', { class: 'sheet' }, h('h3', {}, t('photo_q', { n: q.number || i + 1 })), said, h('p', {}, h('span', { class: `chip ${chip[0]}` }, t(chip[1], { n: q.doubts }))), q.needs_figure && h('p', { class: 'note' }, t('photo_figure')),
       q.status !== 'unclear' && [f, h('p', { class: 'help' }, t('photo_limit'))]);

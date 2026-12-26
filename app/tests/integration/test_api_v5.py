@@ -161,7 +161,7 @@ def test_real_v5_0_database_upgrades_in_place(tmp_path):
     db.close()
     for _ in range(2):  # opening again must be harmless
         st = SQLiteSessionStore(f)
-        assert st.schema_version == 2
+        assert st.schema_version == 3 and st.tasks_of("x") == []
         for s_id, n in (("old-practice", 3), ("old-exam", 2)):
             r = st.load_session_record(s_id)
             s = DerivationSession(r["pack"], r["mode"], r["audio_mode"], r["scaffold_stage"], r["steps"], s_id, r["status"])

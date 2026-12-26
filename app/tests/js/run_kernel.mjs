@@ -2,7 +2,8 @@
 import fs from 'node:fs';
 import * as K from '../../svaraganit/static/js/kernel.js';
 const data = p => JSON.parse(fs.readFileSync(new URL(`../../svaraganit/static/data/${p}.json`, import.meta.url), 'utf8'));
-K.init(data('lexicon'), data('braille'));
+import { Reaction } from '../../svaraganit/static/js/chem.js';
+K.init(data('lexicon'));
 const P = (t, s) => K.parse(t, s);
 const F = {
   parse: (t, s) => K.unparse(P(t, s)),
@@ -17,10 +18,10 @@ const F = {
   words: l => Array.from({ length: 10000 }, (_, n) => K.numberToWords(n, l)),
   unwords: l => Array.from({ length: 10000 }, (_, n) => { const w = K.numberToWords(n, l).toLowerCase().split(' '), r = K.parseNumber(w, 0); return !!r && r[1] === w.length && r[0].d === 1n && r[0].n === BigInt(n); }).indexOf(false),
   sha: t => K.sha256(t),
-  bharati: t => K.bharati(t), nemeth: (t, s) => K.nemeth(P(t, s)), brf: t => K.toBrf(t),
+  scope: (eqs, g) => K.scopeIssue(eqs.map(e => P(e)), g), find: t => K.equationsIn(t),
+  react: t => { const r = new Reaction(t); return [r.text(), r.answer, r.elements, r.totals(r.answer), r.state(r.answer), r.state(r.answer.map(x => x * 2 > 99 ? x : x * 2)), r.state(r.species.map(() => 1))]; },
+  slip: (a, b, s) => K.slip(P(a, s), b, s), solution: t => { const r = K.solution(P(t)); return r && [r[0], K.formatNumber(r[1])]; },
   syl: (t, l) => K.estimateSyllables(t, l),
-  cell: (t, r, c, l) => K.cellSpeech(t, r, c, l),
-  tableop: (t, o, r) => { const x = K.tableOperation(t, o, r); return [x.setup, x.relation ?? null]; },
   session: (pack, id, mode, times, ops) => { let i = 0; const s = new K.Session({ pack, mode, session_id: id, now: () => times[i++] }); for (const [k, v] of ops) k === 'undo' ? s.undo() : s.commit(v); if (!s.verifyChain()) throw new Error('chain'); return s.steps.map(x => [x.kind, x.raw_expression, x.sha256_chain_hash, x.valid, x.committed_at]); },
 };
 const jobs = JSON.parse(fs.readFileSync(0, 'utf8'));

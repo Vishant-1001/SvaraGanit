@@ -26,7 +26,7 @@ class Server:
         self.db, self.url, self.proc = db, f"http://localhost:{self.port}", None
 
     def start(self, **extra: str) -> None:
-        env = {k: v for k, v in os.environ.items() if k != "GEMINI_API_KEY"} | {"SVARA_DB_PATH": str(self.db)} | extra
+        env = {k: v for k, v in os.environ.items() if k not in ("GEMINI_API_KEY", "SVARA_LAB")} | {"SVARA_DB_PATH": str(self.db)} | extra
         self.proc = subprocess.Popen([sys.executable, "-m", "svaraganit", "--port", str(self.port)], cwd=self.cwd, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         for _ in range(150):
             try:
@@ -98,11 +98,9 @@ class App:
         self.page.wait_for_timeout(250)
 
     def start(self, pack: str, which: int = 1) -> None:
-        """which: 0 guided, 1 independent, 2 transfer, 3 assessment"""
+        """which: 0 guided, 1 independent, 2 new problem without help"""
         self.go(f"practice/{pack}")
         self.page.locator("ul.list button").nth(which).click()
-        if which == 3:
-            self.page.locator(".panel button.primary").click()
         self.page.wait_for_selector(".tiles")
 
     def type_line(self, text: str) -> None:

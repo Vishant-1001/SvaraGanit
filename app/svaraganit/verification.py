@@ -67,6 +67,21 @@ def equivalent(a: Node, b: Node, values: Values) -> bool:
     return _proportional(na, nb)
 
 
+def scope_issue(equations: Sequence[Node], values: Values) -> Optional[str]:
+    """Why these equations cannot be finished here, or None. The product solves one equation with one unknown and one answer.
+
+    Saying so at the start matters: a learner who cannot skim ahead would otherwise do the work and only then hit a dead end.
+    """
+    unknown = {s for e in equations for s in symbols_in(e) if s not in values}
+    if len(unknown) > 1:
+        return "TWO_UNKNOWNS"
+    if not unknown or not equations:
+        return "NO_SINGLE_ANSWER"
+    top = _numerator(substitute(equations[0], values))
+    degree = sp.Poly(top, sp.Symbol(next(iter(unknown)))).degree() if top != 0 else 0
+    return None if degree == 1 else "NOT_LINEAR" if degree > 1 else "NO_SINGLE_ANSWER"
+
+
 def _same(a: Node | sp.Expr, b: Node | sp.Expr) -> bool:
     ea = to_sympy(a) if isinstance(a, Node) else a
     eb = to_sympy(b) if isinstance(b, Node) else b
@@ -250,6 +265,13 @@ def next_step_code(eq: Node, values: Values) -> str:
         return "NEXT_GENERAL"
     if holder.kind == "div" and any(u in symbols_in(holder.children[1]) for u in unknown):
         return "NEXT_INVERT"
+    def has(n: Node) -> bool:
+        return any(u in symbols_in(n) for u in unknown)
+
+    if all(has(s) for s in eq.children):
+        return "NEXT_GATHER_UNKNOWN"
+    if holder.kind == "add" and sum(has(c) for c in holder.children) > 1:
+        return "NEXT_COMBINE_UNKNOWN"
     if holder.kind == "add":
         return "NEXT_REMOVE_TERM"
     if any(n.kind == "mul" and any(c.kind == "add" for c in n.children) for n in _walk(holder)):
@@ -293,5 +315,5 @@ def check_step_and_diagnose_misconception(
     return v.valid, v.code
 
 
-__all__ = ["Verdict", "verify_step", "equivalent", "diagnose", "solved_value", "next_step_code", "solve_targets", "as_values",
+__all__ = ["Verdict", "scope_issue", "verify_step", "equivalent", "diagnose", "solved_value", "next_step_code", "solve_targets", "as_values",
            "check_step_and_diagnose_misconception", "MISCONCEPTION_CODES", "unparse"]

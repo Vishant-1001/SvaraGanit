@@ -1,4 +1,4 @@
-> **Historical document (v4.0). Do not use it for the submission.** Its scores, test counts, demo steps and "certified" wording do not describe the current app. Use the [competition strategy](competition-strategy.md), [demo script](../submission/video-script.md), [judge Q&A](judge-qa.md) and [submission checklist](../submission/checklist.md) instead. The original text follows unchanged.
+> **Historical document (v4.0). Do not use it for the submission.** Its scores, test counts, demo steps and "certified" wording do not describe the current app. Use the [competition strategy](competition-strategy.md), [demo script](../archive/v5_docs/video-script.md), [judge Q&A](judge-qa.md) and [submission checklist](../submission/checklist.md) instead. The original text follows unchanged.
 
 # SVARAGANIT v4.0 — PHASE FIFTEEN: GHCI 27 COMPETITIVENESS AUDIT & LIVE DEMO PLAN
 

@@ -1,7 +1,7 @@
 """Photograph of a printed page -> question text a blind learner can trust.
 
 The learner cannot look at the page to spot a misread digit, so one AI reading is never enough. The page is read twice, from
-two differently prepared images. Where the readings differ, the learner is told and chooses. Nothing is silently merged.
+two differently prepared images. Where the readings differ, the learner is told and chooses. A third reading shows which version has more support, but the learner still decides.
 Two readings can still share a mistake; `scripts/photobench.py` measures how often that happens.
 """
 
@@ -32,6 +32,7 @@ class Segment(BaseModel):
 
     text: str = ""
     options: List[str] = Field(default_factory=list)
+    votes: List[int] = Field(default_factory=list, description="how many of the readings support each option, when a third reading settled it")
 
 
 class PhotoQuestion(BaseModel):
@@ -156,9 +157,37 @@ def combine(first: Any, second: Any, fallback: str) -> PhotoResult:
     return PhotoResult(questions=out, issues=issues + ([] if out else ["NO_QUESTION_FOUND"]))
 
 
+def add_votes(result: PhotoResult, third: Any) -> PhotoResult:
+    """Count which option a third reading supports. This informs the learner's choice and never makes it."""
+    seen = [q["text"] for q in _clean(third)]
+    for q in result.questions:
+        if q.status != "doubts" or not seen:
+            continue
+        spots = [s for s in q.segments if s.options]
+
+        def text(spot: Segment, pick: int) -> str:
+            return "".join(s.text or f" {s.options[pick if s is spot else 0]} " for s in q.segments)
+
+        def gap(a: str, b: str) -> int:
+            return sum(max(len(_tokens(o)) for o in s.options) for s in compare(a, b) if s.options)
+
+        mate = min(seen, key=lambda t: gap(text(spots[0], 0), t))
+        for s in spots:
+            d = [gap(text(s, 0), mate), gap(text(s, 1), mate)]
+            if d[0] != d[1]:
+                s.votes = [2, 1] if d[0] < d[1] else [1, 2]
+    return result
+
+
 def read_photo(data: bytes, locale: str, genai: GenAIGateway) -> PhotoResult:
     images = prepare(data)
     with ThreadPoolExecutor(2) as pool:
         jobs = [pool.submit(genai.transcribe_page, img, i) for i, img in enumerate(images)]
         first, second = [j.result() for j in jobs]
-    return combine(first, second, locale)
+    result = combine(first, second, locale)
+    if any(q.status == "doubts" for q in result.questions):
+        try:
+            add_votes(result, genai.transcribe_page(images[0], 2))
+        except GenAIError:
+            pass  # the two readings and the question to the learner still stand
+    return result

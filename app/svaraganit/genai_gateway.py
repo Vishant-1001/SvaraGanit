@@ -200,7 +200,9 @@ class GenAIGateway:
                  "If a character cannot be read, write [?] in its place. needs_figure is true when the question cannot be understood without a picture or table. ")
         how = ("Copy out every maths question on this page exactly as printed." if reading == 0 else
                "Proofread this page for a blind reader. Go through it character by character, taking special care with digits, signs, fractions and letters, and write down each question.")
-        return self._call_json(f"{how} {shape}", {"task": "transcribe"}, image_png, self.second_model if reading else self.model_name, 4096, 25.0)
+        if reading == 2:
+            how = "Read this page slowly from the bottom to the top, then give the questions in printed order. Check each digit and sign twice before writing it."
+        return self._call_json(f"{how} {shape}", {"task": "transcribe"}, image_png, self.second_model if reading == 1 else self.model_name, 4096, 25.0)
 
     def propose_scene(self, problem_id: str, domain: DomainKind, problem_text: str, image_png: bytes) -> MSEGScene:
         """Independent reading of a diagram. It can only lower confidence in the pixel result, never raise it."""
